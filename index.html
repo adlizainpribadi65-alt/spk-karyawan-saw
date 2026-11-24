@@ -1,1284 +1,1266 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>SPK Karyawan AHP-SAW — Reegiolla The Shoes (Live Demo)</title>
-  
-  <!-- Primary Meta Tags -->
-  <meta name="title" content="SPK Karyawan AHP-SAW — Reegiolla The Shoes (Live Demo)">
-  <meta name="description" content="Sistem Pendukung Keputusan Penilaian Kinerja Karyawan Berbasis AHP-SAW Terintegrasi SOP Kedisiplinan pada Reegiolla The Shoes oleh Adli Zain Pribadi, S.Kom.">
-  <meta name="author" content="Adli Zain Pribadi">
+  <title>Reegioella Hub — Sistem Pendukung Keputusan Kinerja Karyawan</title>
 
-  <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220%200%20100%20100%22><text y=%22.9em%22 font-size=%2290%22>🏆</text></svg>">
-
-  <!-- Google Fonts & FontAwesome & Bootstrap 5 -->
+  <!-- Favicon & Fonts -->
+  <link rel="icon" href="assets/img/logo_ry.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  
+  <!-- Bootstrap 5 & FontAwesome -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
     :root {
-      --primary: #2563eb;
-      --primary-dark: #1d4ed8;
-      --primary-soft: rgba(37, 99, 235, 0.08);
-      --bg: #f8fafc;
-      --card-bg: #ffffff;
-      --sidebar-bg: #0f172a;
-      --sidebar-hover: #1e293b;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --font-sans: 'Plus Jakarta Sans', sans-serif;
+      --bg-body: #0b0f19;
+      --bg-card: #111827;
+      --bg-card-hover: #172033;
+      --sidebar-bg: #0c101d;
+      --border-color: #1e293b;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --success: #10b981;
+      --purple: #8b5cf6;
+      --font-sans: 'Inter', sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
+      background-color: var(--bg-body);
+      color: var(--text-main);
       font-family: var(--font-sans);
-      background-color: var(--bg);
-      color: var(--text);
+      min-height: 100vh;
       overflow-x: hidden;
+      display: flex;
+    }
+
+    /* Layout Wrapper */
+    .app-container {
+      display: flex;
+      width: 100%;
       min-height: 100vh;
     }
 
-    /* Layout */
-    #wrapper { display: flex; min-height: 100vh; }
-
-    /* Sidebar */
-    #sidebar {
-      width: 270px;
-      min-width: 270px;
-      background-color: var(--sidebar-bg);
-      color: #94a3b8;
+    /* SIDEBAR (Match screenshot perfectly) */
+    .sidebar {
+      width: 250px;
+      min-width: 250px;
+      background: var(--sidebar-bg);
+      border-right: 1px solid var(--border-color);
       display: flex;
       flex-direction: column;
       position: sticky;
       top: 0;
       height: 100vh;
-      z-index: 1000;
-      border-right: 1px solid rgba(255, 255, 255, 0.08);
-      transition: all 0.3s ease;
+      z-index: 100;
+      padding: 16px 12px;
     }
 
-    .sidebar-header {
-      padding: 24px 20px;
-      background: #090d16;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+    .brand-section {
+      text-align: center;
+      padding-bottom: 16px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
+      position: relative;
     }
 
-    .sidebar-brand {
-      color: #ffffff;
-      font-weight: 800;
-      font-size: 1.15rem;
+    .brand-logo-ring {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #ffffff;
+      margin: 0 auto 10px;
+      overflow: hidden;
       display: flex;
       align-items: center;
-      gap: 10px;
-      text-decoration: none;
+      justify-content: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
     }
 
-    .sidebar-subtitle {
-      font-size: 0.72rem;
-      color: #38bdf8;
-      font-family: var(--font-mono);
-      display: block;
-      margin-top: 4px;
+    .brand-logo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .brand-status-dot {
+      position: absolute;
+      top: 4px;
+      right: 12px;
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px rgba(16, 185, 129, 0.8);
+      animation: pulse 2s infinite;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #94a3b8;
+      text-transform: uppercase;
     }
 
     .sidebar-nav {
       list-style: none;
-      padding: 16px 10px;
       flex-grow: 1;
       overflow-y: auto;
+      padding: 0;
+      margin: 0;
     }
 
-    .sidebar-nav li { margin-bottom: 4px; }
+    .sidebar-title {
+      font-size: 0.68rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: #475569;
+      margin: 14px 8px 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-    .sidebar-nav a {
+    .nav-item {
       display: flex;
       align-items: center;
       gap: 12px;
-      padding: 12px 16px;
-      border-radius: 8px;
+      padding: 9px 12px;
+      border-radius: 10px;
       color: #94a3b8;
       text-decoration: none;
-      font-size: 0.88rem;
+      font-size: 0.84rem;
       font-weight: 600;
-      transition: all 0.2s ease;
+      margin-bottom: 4px;
+      transition: all 0.18s ease;
+      cursor: pointer;
     }
 
-    .sidebar-nav a:hover {
-      color: #ffffff;
-      background-color: var(--sidebar-hover);
+    .nav-item:hover {
+      background: rgba(255, 255, 255, 0.04);
+      color: #f8fafc;
     }
 
-    .sidebar-nav a.active {
+    .nav-item.active {
+      background: rgba(37, 99, 235, 0.18);
+      color: #60a5fa;
+      border: 1px solid rgba(59, 130, 246, 0.3);
+    }
+
+    .nav-icon-box {
+      width: 28px;
+      height: 28px;
+      border-radius: 7px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      background: rgba(255, 255, 255, 0.04);
+      color: #94a3b8;
+    }
+
+    .nav-item.active .nav-icon-box {
+      background: var(--primary);
       color: #ffffff;
-      background-color: var(--primary);
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
     }
 
     .sidebar-footer {
-      padding: 16px 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.06);
-      font-size: 0.78rem;
-      background: #090d16;
+      border-top: 1px solid var(--border-color);
+      padding-top: 14px;
+      margin-top: 10px;
     }
 
-    /* Main Content */
-    #content {
-      flex-grow: 1;
-      display: flex;
-      flex-direction: column;
-      min-width: 0;
-    }
-
-    .top-navbar {
-      background: #ffffff;
-      border-bottom: 1px solid var(--border);
-      padding: 14px 28px;
+    .user-card {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      position: sticky;
-      top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+      gap: 10px;
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 10px;
     }
 
-    .page-title-box h1 {
-      font-size: 1.25rem;
+    .user-avatar {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.85rem;
+    }
+
+    .user-info { flex-grow: 1; min-width: 0; }
+    .user-role-tag {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #cbd5e1;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .role-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--success);
+    }
+
+    .footer-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background: transparent;
+      border: none;
+      color: #64748b;
+      cursor: pointer;
+      font-size: 0.85rem;
+      padding: 4px;
+      transition: color 0.15s ease;
+    }
+
+    .icon-btn:hover { color: #f8fafc; }
+
+    /* CONTENT MAIN */
+    .content-main {
+      flex-grow: 1;
+      padding: 24px 32px;
+      min-width: 0;
+      overflow-y: auto;
+    }
+
+    /* Top Header */
+    .header-section {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .dashboard-logo-ring {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      background: #ffffff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      flex-shrink: 0;
+    }
+
+    .dashboard-logo-ring img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .page-title {
+      font-size: 1.7rem;
       font-weight: 800;
-      margin-bottom: 2px;
       letter-spacing: -0.02em;
+      margin-bottom: 2px;
+      color: #ffffff;
     }
 
-    .page-title-box p {
-      font-size: 0.82rem;
+    .page-desc {
+      font-size: 0.88rem;
       color: var(--text-muted);
       margin-bottom: 0;
     }
 
-    .main-body {
-      padding: 28px;
-      flex-grow: 1;
+    /* BENTO GRID (Match screenshot) */
+    .bento-grid {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
     }
 
-    /* Cards */
-    .stat-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
+    .span-4 { grid-column: span 4; }
+    .span-8 { grid-column: span 8; }
+    .span-12 { grid-column: span 12; }
+
+    /* Metric Cards */
+    .metric-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 20px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.02);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      padding: 20px 22px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 130px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
     }
 
-    .stat-card:hover {
-      transform: translateY(-2px);
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.06);
-    }
+    .metric-card.border-green { border-left: 5px solid var(--success) !important; }
+    .metric-card.border-blue { border-left: 5px solid var(--primary) !important; }
+    .metric-card.border-purple { border-left: 5px solid var(--purple) !important; }
 
-    .stat-icon {
-      width: 48px;
-      height: 48px;
-      border-radius: 10px;
+    .metric-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #94a3b8;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       display: flex;
       align-items: center;
-      justify-content: center;
-      font-size: 1.35rem;
+      gap: 6px;
     }
 
-    .panel-card {
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.03);
-      margin-bottom: 24px;
-      overflow: hidden;
+    .metric-val {
+      font-size: 2.2rem;
+      font-weight: 800;
+      line-height: 1.1;
+      margin: 8px 0;
+      color: #ffffff;
     }
 
-    .panel-header {
-      padding: 18px 22px;
-      border-bottom: 1px solid var(--border);
+    .metric-val.blue { color: #60a5fa; }
+    .metric-val.purple { color: #c084fc; }
+
+    .metric-sub {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #94a3b8;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      letter-spacing: 0.04em;
+    }
+
+    /* Chart & Right Bento Panel */
+    .glass-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    .card-header-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      background: #ffffff;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      border-bottom: 1px solid var(--border-color);
     }
 
-    .panel-header h5 {
-      font-size: 1.05rem;
+    .card-header-bar h5 {
+      font-size: 0.95rem;
       font-weight: 700;
       margin: 0;
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
     }
 
-    .panel-body { padding: 22px; }
-
-    /* Tables */
-    .custom-table {
-      width: 100%;
-      margin-bottom: 0;
-      border-collapse: collapse;
-    }
-
-    .custom-table th {
-      background: #f1f5f9;
-      color: #475569;
+    /* Action Buttons in Screenshot */
+    .btn-action-green {
+      background: #10b981;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
       font-weight: 700;
-      font-size: 0.78rem;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-action-green:hover {
+      background: #059669;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .btn-action-blue {
+      background: #2563eb;
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-action-blue:hover {
+      background: #1d4ed8;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    .btn-action-dark {
+      background: #1e293b;
+      color: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 14px 18px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn-action-dark:hover {
+      background: #334155;
+      color: #ffffff;
+      transform: translateY(-2px);
+    }
+
+    /* Performance Average Card */
+    .perf-avg-card {
+      background: rgba(30, 41, 59, 0.5);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .perf-avg-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #60a5fa;
+      letter-spacing: 0.1em;
       text-transform: uppercase;
-      letter-spacing: 0.05em;
-      padding: 12px 16px;
-      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
     }
 
-    .custom-table td {
-      padding: 13px 16px;
-      font-size: 0.88rem;
-      border-bottom: 1px solid #f1f5f9;
-      vertical-align: middle;
+    .perf-avg-val {
+      font-size: 2.7rem;
+      font-weight: 800;
+      color: #ffffff;
+      line-height: 1;
+      margin-bottom: 6px;
     }
 
-    .custom-table tbody tr:hover { background: #f8fafc; }
-
-    /* Formula Badge */
-    .formula-box {
-      background: #f8fafc;
-      border-left: 4px solid var(--primary);
-      padding: 12px 16px;
-      border-radius: 0 8px 8px 0;
-      font-size: 0.84rem;
-      color: #334155;
-      margin-bottom: 16px;
+    .perf-avg-badge {
+      font-size: 0.72rem;
+      font-weight: 700;
+      background: rgba(59, 130, 246, 0.2);
+      color: #93c5fd;
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      padding: 3px 12px;
+      border-radius: 999px;
     }
 
-    .nav-tabs-custom {
-      display: none;
-    }
-
-    .nav-tabs-custom.active-view {
-      display: block;
-      animation: fadeIn 0.25s ease;
-    }
+    /* Tab Page Switcher */
+    .tab-view { display: none; }
+    .tab-view.active-tab { display: block; animation: fadeIn 0.2s ease; }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(6px); }
+      from { opacity: 0; transform: translateY(4px); }
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Print View */
-    @media print {
-      #sidebar, .top-navbar, .no-print, .btn, .alert { display: none !important; }
-      #content, .main-body { padding: 0 !important; margin: 0 !important; }
-      body { background: #ffffff !important; }
-      .print-only { display: block !important; }
+    /* Tables (Dark Theme) */
+    .table-dark-custom {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
     }
 
-    .print-only { display: none; }
+    .table-dark-custom th {
+      background: rgba(255, 255, 255, 0.04);
+      color: #94a3b8;
+      font-weight: 700;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-color);
+    }
 
+    .table-dark-custom td {
+      padding: 12px 16px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      vertical-align: middle;
+      color: #e2e8f0;
+    }
+
+    .table-dark-custom tr:hover {
+      background: rgba(255, 255, 255, 0.02);
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* Responsive */
     @media (max-width: 992px) {
-      #sidebar {
-        position: fixed;
-        left: -270px;
-      }
-      #sidebar.show { left: 0; }
+      .app-container { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: static; }
+      .span-4, .span-8 { grid-column: span 12; }
+      .content-main { padding: 16px; }
     }
   </style>
 </head>
 <body>
 
-<div id="wrapper">
+<div class="app-container">
   
-  <!-- SIDEBAR NAVIGASI -->
-  <aside id="sidebar">
-    <div class="sidebar-header">
-      <a href="#" class="sidebar-brand">
-        <i class="fa-solid fa-shoe-prints text-primary"></i>
-        <span>SPK REEGIOLLA</span>
-      </a>
-      <span class="sidebar-subtitle">Metode AHP-SAW &bull; SOP Kedisiplinan</span>
+  <!-- SIDEBAR (100% Sesuai Screenshot Asli Reegioella) -->
+  <aside class="sidebar">
+    <div class="brand-section">
+      <div class="brand-logo-ring">
+        <img src="assets/img/logo_ry.png" alt="RY" onerror="this.src='https://avatars.githubusercontent.com/u/187979644?v=4'">
+      </div>
+      <div class="brand-title">REEGIOELLA</div>
+      <div class="brand-status-dot"></div>
     </div>
 
     <ul class="sidebar-nav">
+      <!-- MENU UTAMA -->
+      <div class="sidebar-title"><i class="fa-solid fa-compass"></i> MENU UTAMA</div>
       <li>
-        <a href="javascript:void(0)" class="nav-item active" onclick="switchTab('dashboard')">
-          <i class="fa-solid fa-chart-pie"></i>
-          <span>Dashboard Ringkasan</span>
+        <a class="nav-item active" onclick="switchNav('dashboard')">
+          <div class="nav-icon-box"><i class="fa-solid fa-table-cells-large"></i></div>
+          <span>Beranda</span>
         </a>
       </li>
+
+      <!-- PENILAIAN KINERJA -->
+      <div class="sidebar-title"><i class="fa-solid fa-star"></i> PENILAIAN KINERJA</div>
       <li>
-        <a href="javascript:void(0)" class="nav-item" onclick="switchTab('employees')">
-          <i class="fa-solid fa-users"></i>
+        <a class="nav-item" onclick="switchNav('scores')">
+          <div class="nav-icon-box"><i class="fa-solid fa-clipboard-check"></i></div>
+          <span>Penilaian Karyawan</span>
+        </a>
+      </li>
+
+      <!-- DATA KARYAWAN -->
+      <div class="sidebar-title"><i class="fa-solid fa-fingerprint"></i> DATA KARYAWAN</div>
+      <li>
+        <a class="nav-item" onclick="switchNav('employees')">
+          <div class="nav-icon-box"><i class="fa-solid fa-id-badge"></i></div>
           <span>Data Karyawan</span>
         </a>
       </li>
       <li>
-        <a href="javascript:void(0)" class="nav-item" onclick="switchTab('criteria')">
-          <i class="fa-solid fa-sliders"></i>
-          <span>Kriteria &amp; Bobot</span>
+        <a class="nav-item" onclick="switchNav('sop')">
+          <div class="nav-icon-box" style="color: #ef4444;"><i class="fa-solid fa-file-shield"></i></div>
+          <span>SOP Pemberhentian</span>
+        </a>
+      </li>
+
+      <!-- HASIL PENILAIAN -->
+      <div class="sidebar-title"><i class="fa-solid fa-brain"></i> HASIL PENILAIAN</div>
+      <li>
+        <a class="nav-item" onclick="switchNav('rekap')">
+          <div class="nav-icon-box"><i class="fa-solid fa-chart-pie"></i></div>
+          <span>Rekap Mingguan</span>
         </a>
       </li>
       <li>
-        <a href="javascript:void(0)" class="nav-item" onclick="switchTab('scores')">
-          <i class="fa-solid fa-pen-to-square"></i>
-          <span>Input Nilai Evaluasi</span>
+        <a class="nav-item" onclick="switchNav('criteria')">
+          <div class="nav-icon-box"><i class="fa-solid fa-sliders"></i></div>
+          <span>Kriteria Penilaian</span>
         </a>
       </li>
       <li>
-        <a href="javascript:void(0)" class="nav-item" onclick="switchTab('calculate')">
-          <i class="fa-solid fa-calculator"></i>
-          <span>Matriks &amp; Perhitungan SAW</span>
-        </a>
-      </li>
-      <li>
-        <a href="javascript:void(0)" class="nav-item" onclick="switchTab('ranking')">
-          <i class="fa-solid fa-trophy"></i>
-          <span>Peringkat &amp; Hasil Akhir</span>
-        </a>
-      </li>
-      <li>
-        <a href="javascript:void(0)" class="nav-item" onclick="switchTab('report')">
-          <i class="fa-solid fa-file-invoice"></i>
-          <span>Cetak Laporan Resmi</span>
+        <a class="nav-item" onclick="switchNav('ranking')">
+          <div class="nav-icon-box" style="color: #f59e0b;"><i class="fa-solid fa-award"></i></div>
+          <span>Peringkat Akhir</span>
         </a>
       </li>
     </ul>
 
+    <!-- Sidebar Footer -->
     <div class="sidebar-footer">
-      <div class="d-flex align-items-center justify-content-between mb-2">
-        <span class="text-white fw-bold">Adli Zain Pribadi</span>
-        <span class="badge bg-primary">S.Kom.</span>
+      <div class="user-card">
+        <div class="user-avatar">
+          <i class="fa-solid fa-shield-halved"></i>
+        </div>
+        <div class="user-info">
+          <div class="user-role-tag">
+            <span class="role-dot"></span>
+            ADMIN UTAMA
+          </div>
+        </div>
+        <div class="footer-actions">
+          <button class="icon-btn" title="Mode"><i class="fa-solid fa-moon"></i></button>
+          <button class="icon-btn" title="Logout" onclick="alert('Demo Mode - Administrator Aktif')"><i class="fa-solid fa-power-off"></i></button>
+        </div>
       </div>
-      <div class="text-muted" style="font-size: 0.72rem;">
-        Riset Skripsi &bull; Kasus Reegiolla The Shoes
-      </div>
-      <a href="https://adlizainpribadi65-alt.github.io/" class="btn btn-sm btn-outline-light w-100 mt-2" style="font-size: 0.74rem;">
-        <i class="fa-solid fa-arrow-left me-1"></i> Ke Portofolio Utama
-      </a>
     </div>
   </aside>
 
-  <!-- KONTEN UTAMA -->
-  <div id="content">
-    
-    <!-- Top Navbar -->
-    <header class="top-navbar no-print">
-      <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-sm btn-outline-secondary d-lg-none" onclick="toggleSidebar()">
-          <i class="fa-solid fa-bars"></i>
-        </button>
-        <div class="page-title-box">
-          <h1 id="currentTabTitle">Dashboard Evaluasi Kinerja Karyawan</h1>
-          <p id="currentTabDesc">Sistem Pendukung Keputusan Multi-Kriteria Reegiolla The Shoes</p>
+  <!-- CONTENT MAIN -->
+  <main class="content-main">
+
+    <!-- ====================================================================
+         PAGE 1: BERANDA UTAMA (PERSIS SEPERTI SCREENSHOT USER)
+         ==================================================================== -->
+    <div id="page-dashboard" class="tab-view active-tab">
+      
+      <!-- Top Title Header -->
+      <div class="header-section">
+        <div class="dashboard-logo-ring">
+          <img src="assets/img/logo_ry.png" alt="RY" onerror="this.src='https://avatars.githubusercontent.com/u/187979644?v=4'">
+        </div>
+        <div>
+          <h1 class="page-title">Beranda Utama</h1>
+          <p class="page-desc">Ringkasan data kehadiran, produksi, dan kinerja seluruh karyawan.</p>
         </div>
       </div>
 
-      <div class="d-flex align-items-center gap-2">
-        <button class="btn btn-sm btn-outline-danger" onclick="resetToDefaultData()" title="Kembalikan ke data awal riset">
-          <i class="fa-solid fa-rotate-left me-1"></i> Reset Data Contoh
-        </button>
-        <span class="badge bg-success-subtle text-success border border-success border-opacity-25 px-3 py-2 fw-semibold">
-          <i class="fa-solid fa-circle-check me-1"></i> Sistem Aktif (Live Demo)
-        </span>
-      </div>
-    </header>
-
-    <div class="main-body">
-
-      <!-- ====================================================================
-           TAB 1: DASHBOARD
-           ==================================================================== -->
-      <div id="view-dashboard" class="nav-tabs-custom active-view">
-        <div class="row g-4 mb-4">
-          <div class="col-md-3">
-            <div class="stat-card d-flex align-items-center gap-3">
-              <div class="stat-icon bg-primary bg-opacity-10 text-primary">
-                <i class="fa-solid fa-users"></i>
-              </div>
-              <div>
-                <div class="text-muted small fw-semibold">Total Karyawan</div>
-                <h3 class="fw-bold mb-0" id="dashTotalEmployees">0</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-3">
-            <div class="stat-card d-flex align-items-center gap-3">
-              <div class="stat-icon bg-info bg-opacity-10 text-info">
-                <i class="fa-solid fa-sliders"></i>
-              </div>
-              <div>
-                <div class="text-muted small fw-semibold">Kriteria Penilaian</div>
-                <h3 class="fw-bold mb-0" id="dashTotalCriteria">0</h3>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-3">
-            <div class="stat-card d-flex align-items-center gap-3">
-              <div class="stat-icon bg-success bg-opacity-10 text-success">
-                <i class="fa-solid fa-award"></i>
-              </div>
-              <div>
-                <div class="text-muted small fw-semibold">Karyawan Terbaik #1</div>
-                <h5 class="fw-bold mb-0 text-success text-truncate" id="dashTopEmployee">-</h5>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-3">
-            <div class="stat-card d-flex align-items-center gap-3">
-              <div class="stat-icon bg-warning bg-opacity-10 text-warning">
-                <i class="fa-solid fa-star"></i>
-              </div>
-              <div>
-                <div class="text-muted small fw-semibold">Nilai Preferensi Tertinggi</div>
-                <h3 class="fw-bold mb-0 text-warning" id="dashTopScore">0.000</h3>
-              </div>
+      <!-- Bento Grid (3 Top Metric Cards) -->
+      <div class="bento-grid">
+        <!-- Card 1: Total Karyawan -->
+        <div class="span-4">
+          <div class="metric-card border-green">
+            <div class="metric-label"><i class="fa-solid fa-users"></i> TOTAL KARYAWAN</div>
+            <div class="metric-val" id="valTotalEmp">12</div>
+            <div class="metric-sub">
+              <span class="role-dot"></span> 0 HADIR HARI INI
             </div>
           </div>
         </div>
 
-        <div class="row g-4 mb-4">
-          <div class="col-lg-8">
-            <div class="panel-card">
-              <div class="panel-header">
-                <h5><i class="fa-solid fa-trophy text-warning me-2"></i> Top 5 Karyawan Berdasarkan Evaluasi SAW</h5>
-                <button class="btn btn-sm btn-outline-primary" onclick="switchTab('ranking')">Lihat Semua</button>
-              </div>
-              <div class="p-0 table-responsive">
-                <table class="custom-table" id="dashLeaderboardTable">
-                  <thead>
-                    <tr>
-                      <th>Peringkat</th>
-                      <th>Nama Karyawan</th>
-                      <th>Divisi</th>
-                      <th class="text-center">Skor Preferensi ($V_i$)</th>
-                      <th class="text-center">Predikat</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-lg-4">
-            <div class="panel-card bg-primary text-white p-4 text-center">
-              <div class="py-3">
-                <i class="fa-solid fa-medal fa-4x text-warning mb-3"></i>
-                <h4 class="fw-bold mb-1" id="winnerName">-</h4>
-                <p class="opacity-75 mb-3" id="winnerDept">-</p>
-                <div class="display-5 fw-bold mb-2" id="winnerScore">0.000</div>
-                <span class="badge bg-warning text-dark px-3 py-2 fw-bold">Rekomendasi Promosi / Bonus</span>
-              </div>
-            </div>
-
-            <div class="panel-card p-3">
-              <h6 class="fw-bold mb-3"><i class="fa-solid fa-circle-info text-primary me-2"></i> Mengenai Sistem Ini</h6>
-              <p class="small text-muted mb-2">
-                Sistem ini merupakan implementasi nyata riset Skripsi <strong>Adli Zain Pribadi</strong> pada Reegiolla The Shoes (Kab. Bandung).
-              </p>
-              <p class="small text-muted mb-0">
-                Memadukan bobot kriteria AHP dengan normalisasi matriks SAW untuk menghilangkan subjektivitas dalam promosi karyawan.
-              </p>
+        <!-- Card 2: Persentase Kehadiran -->
+        <div class="span-4">
+          <div class="metric-card border-blue">
+            <div class="metric-label"><i class="fa-solid fa-fingerprint"></i> PERSENTASE KEHADIRAN</div>
+            <div class="metric-val blue">0.0%</div>
+            <div class="progress" style="height: 5px; background: rgba(255,255,255,0.06); border-radius: 999px;">
+              <div class="progress-bar bg-primary" style="width: 0%;"></div>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- ====================================================================
-           TAB 2: DATA KARYAWAN
-           ==================================================================== -->
-      <div id="view-employees" class="nav-tabs-custom">
-        <div class="row g-4">
-          <div class="col-md-4">
-            <div class="panel-card">
-              <div class="panel-header">
-                <h5><i class="fa-solid fa-user-plus text-primary me-2"></i> Tambah Karyawan</h5>
-              </div>
-              <div class="panel-body">
-                <form id="addEmployeeForm" onsubmit="handleAddEmployee(event)">
-                  <div class="mb-3">
-                    <label class="form-label small fw-bold">NAMA LENGKAP</label>
-                    <input type="text" id="empName" class="form-control" required placeholder="Contoh: Rian Pratama">
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label small fw-bold">JABATAN</label>
-                    <input type="text" id="empPosition" class="form-control" required placeholder="Contoh: Operator Assembling">
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label small fw-bold">DIVISI / DEPARTEMEN</label>
-                    <select id="empDept" class="form-select" required>
-                      <option value="Cutting">Cutting (Pemotongan Pola)</option>
-                      <option value="Sewing">Sewing (Penjahitan Sepatu)</option>
-                      <option value="Assembling" selected>Assembling (Perakitan)</option>
-                      <option value="Finishing">Finishing &amp; QC</option>
-                      <option value="Gudang">Logistik &amp; Gudang</option>
-                    </select>
-                  </div>
-                  <button type="submit" class="btn btn-primary w-100 fw-bold">
-                    <i class="fa-solid fa-plus me-1"></i> Simpan Karyawan
-                  </button>
-                </form>
-              </div>
-            </div>
-          </div>
-
-          <div class="col-md-8">
-            <div class="panel-card">
-              <div class="panel-header">
-                <h5><i class="fa-solid fa-users text-primary me-2"></i> Daftar Karyawan Reegiolla The Shoes</h5>
-              </div>
-              <div class="p-0 table-responsive">
-                <table class="custom-table" id="employeesTable">
-                  <thead>
-                    <tr>
-                      <th class="ps-3">No</th>
-                      <th>Nama Karyawan</th>
-                      <th>Jabatan</th>
-                      <th>Divisi</th>
-                      <th class="text-center">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ====================================================================
-           TAB 3: KRITERIA & BOBOT
-           ==================================================================== -->
-      <div id="view-criteria" class="nav-tabs-custom">
-        <div class="row g-4">
-          <div class="col-md-4">
-            <div class="panel-card">
-              <div class="panel-header">
-                <h5><i class="fa-solid fa-plus-circle text-primary me-2"></i> Tambah Kriteria</h5>
-              </div>
-              <div class="panel-body">
-                <form id="addCriteriaForm" onsubmit="handleAddCriteria(event)">
-                  <div class="mb-3">
-                    <label class="form-label small fw-bold">KODE &amp; NAMA KRITERIA</label>
-                    <input type="text" id="critName" class="form-control" required placeholder="Contoh: C6 - Inisiatif Kerja">
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label small fw-bold">BOBOT PREFERENSI (0.01 - 1.0)</label>
-                    <input type="number" step="0.01" id="critWeight" class="form-control" required placeholder="0.15">
-                  </div>
-                  <div class="mb-3">
-                    <label class="form-label small fw-bold">TIPE SIFAT KRITERIA</label>
-                    <select id="critType" class="form-select" required>
-                      <option value="benefit">Benefit (Makin tinggi makin baik)</option>
-                      <option value="cost">Cost (Makin rendah makin baik)</option>
-                    </select>
-                  </div>
-                  <button type="submit" class="btn btn-primary w-100 fw-bold">
-                    <i class="fa-solid fa-plus me-1"></i> Simpan Kriteria
-                  </button>
-                </form>
-              </div>
-            </div>
-
-            <div class="panel-card p-3">
-              <h6 class="fw-bold mb-2"><i class="fa-solid fa-lightbulb text-warning me-2"></i> Aturan Bobot AHP-SAW</h6>
-              <p class="small text-muted mb-0">
-                Total keseluruhan bobot seluruh kriteria idealnya bernilai <strong>1.00 (100%)</strong>. Sistem akan otomatis menormalisasi bobot saat perhitungan SAW dijalankan.
-              </p>
-            </div>
-          </div>
-
-          <div class="col-md-8">
-            <div class="panel-card">
-              <div class="panel-header">
-                <h5><i class="fa-solid fa-sliders text-primary me-2"></i> Kriteria Penilaian Berbasis SOP</h5>
-              </div>
-              <div class="p-0 table-responsive">
-                <table class="custom-table" id="criteriaTable">
-                  <thead>
-                    <tr>
-                      <th class="ps-3">Kode</th>
-                      <th>Nama Kriteria SOP</th>
-                      <th>Bobot ($W$)</th>
-                      <th>Tipe</th>
-                      <th class="text-center">Aksi</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- ====================================================================
-           TAB 4: INPUT NILAI (SCORE MATRIX)
-           ==================================================================== -->
-      <div id="view-scores" class="nav-tabs-custom">
-        <div class="panel-card mb-4">
-          <div class="panel-header">
-            <h5><i class="fa-solid fa-table-cells text-primary me-2"></i> Matriks Penilaian Kinerja Karyawan (Skala 1 - 100)</h5>
-            <span class="small text-muted">Ubah nilai langsung pada tabel di bawah ini:</span>
-          </div>
-          <div class="p-0 table-responsive">
-            <table class="custom-table" id="scoresGridTable">
-              <thead></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-          <div class="p-3 bg-light border-top d-flex justify-content-between align-items-center">
-            <span class="small text-muted">Perubahan nilai otomatis tersimpan ke memori lokal browser.</span>
-            <button class="btn btn-primary fw-bold" onclick="switchTab('calculate')">
-              <i class="fa-solid fa-calculator me-1"></i> Jalankan Perhitungan SAW &rarr;
-            </button>
-          </div>
-        </div>
-      </div>
-
-      <!-- ====================================================================
-           TAB 5: MATRIKS & PERHITUNGAN SAW
-           ==================================================================== -->
-      <div id="view-calculate" class="nav-tabs-custom">
-        
-        <!-- Formula Explain -->
-        <div class="formula-box">
-          <h6 class="fw-bold mb-1"><i class="fa-solid fa-square-root-variable me-2 text-primary"></i> Tahapan Perhitungan Metode Simple Additive Weighting (SAW)</h6>
-          <div>1. <strong>Normalisasi Matriks ($R$)</strong>: Untuk kriteria Benefit $r_{ij} = \frac{x_{ij}}{\max(x_{ij})}$, untuk Cost $r_{ij} = \frac{\min(x_{ij})}{x_{ij}}$.</div>
-          <div>2. <strong>Nilai Preferensi ($V_i$)</strong>: $V_i = \sum_{j=1}^{n} w_j \cdot r_{ij}$. Alternatif dengan nilai $V_i$ terbesar adalah rekomendasi terbaik.</div>
-        </div>
-
-        <!-- Matriks 1: Keputusan Awal -->
-        <div class="panel-card mb-4">
-          <div class="panel-header">
-            <h5>[1] Matriks Keputusan Awal ($X$)</h5>
-          </div>
-          <div class="p-0 table-responsive">
-            <table class="custom-table" id="calcMatrixX">
-              <thead></thead>
-              <tbody></tbody>
-            </table>
+        <!-- Card 3: Total Produksi -->
+        <div class="span-4">
+          <div class="metric-card border-purple">
+            <div class="metric-label"><i class="fa-solid fa-gears"></i> TOTAL PRODUKSI</div>
+            <div class="metric-val purple">0</div>
+            <div class="metric-sub">Target Periode Berjalan</div>
           </div>
         </div>
 
-        <!-- Matriks 2: Ternormalisasi -->
-        <div class="panel-card mb-4">
-          <div class="panel-header">
-            <h5>[2] Matriks Kinerja Ternormalisasi ($R$)</h5>
-          </div>
-          <div class="p-0 table-responsive">
-            <table class="custom-table" id="calcMatrixR">
-              <thead></thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-
-        <!-- Matriks 3: Hasil Preferensi -->
-        <div class="panel-card mb-4">
-          <div class="panel-header">
-            <h5>[3] Nilai Preferensi Akhir ($V_i$)</h5>
-            <button class="btn btn-sm btn-primary fw-bold" onclick="switchTab('ranking')">Lihat Peringkat &rarr;</button>
-          </div>
-          <div class="p-0 table-responsive">
-            <table class="custom-table" id="calcMatrixV">
-              <thead>
-                <tr>
-                  <th class="ps-3">Nama Karyawan</th>
-                  <th>Divisi</th>
-                  <th class="text-center">Perhitungan ($V_i = \sum w_j \cdot r_{ij}$)</th>
-                  <th class="text-center">Skor Akhir ($V_i$)</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- ====================================================================
-           TAB 6: PERINGKAT & HASIL AKHIR
-           ==================================================================== -->
-      <div id="view-ranking" class="nav-tabs-custom">
-        <div class="row g-4 mb-4">
-          <div class="col-lg-8">
-            <div class="panel-card">
-              <div class="panel-header">
-                <h5><i class="fa-solid fa-trophy text-warning me-2"></i> Papan Peringkat Kinerja (Leaderboard)</h5>
-                <button class="btn btn-sm btn-outline-dark" onclick="switchTab('report')">
-                  <i class="fa-solid fa-print me-1"></i> Cetak Laporan
-                </button>
-              </div>
-              <div class="p-0 table-responsive">
-                <table class="custom-table" id="rankingTable">
-                  <thead>
-                    <tr>
-                      <th class="ps-3">Peringkat</th>
-                      <th>Nama Karyawan</th>
-                      <th>Jabatan &amp; Divisi</th>
-                      <th class="text-center">Nilai Preferensi</th>
-                      <th class="text-center">Status Evaluasi</th>
-                    </tr>
-                  </thead>
-                  <tbody></tbody>
-                </table>
-              </div>
+        <!-- Row 2 Left: Grafik Performa Rata-rata Karyawan -->
+        <div class="span-8">
+          <div class="glass-card" style="height: 100%;">
+            <div class="card-header-bar">
+              <h5><i class="fa-solid fa-chart-line text-primary"></i> Grafik Performa Rata-rata Karyawan</h5>
             </div>
-          </div>
-
-          <div class="col-lg-4">
-            <div class="panel-card p-4 text-center bg-white border">
-              <div class="badge bg-warning text-dark px-3 py-2 mb-3 fw-bold">JUARA 1 - KINERJA TERBAIK</div>
-              <i class="fa-solid fa-award fa-4x text-warning mb-3"></i>
-              <h3 class="fw-bold mb-1" id="rankWinnerName">-</h3>
-              <p class="text-muted small mb-3" id="rankWinnerPosition">-</p>
-              <div class="display-5 fw-bold text-primary mb-3" id="rankWinnerScore">0.000</div>
-              <div class="alert alert-success border-0 small text-start mb-0">
-                <i class="fa-solid fa-check-circle me-1"></i> Karyawan berhak menerima <strong>Insentif Kinerja &amp; Rekomendasi Kenaikan Grade</strong> sesuai SOP Reegiolla The Shoes.
-              </div>
+            <div style="height: 240px; position: relative;">
+              <canvas id="performanceChart"></canvas>
             </div>
           </div>
         </div>
-      </div>
 
-      <!-- ====================================================================
-           TAB 7: CETAK LAPORAN RESMI
-           ==================================================================== -->
-      <div id="view-report" class="nav-tabs-custom">
-        <div class="panel-card p-4 bg-white border">
-          <div class="d-flex justify-content-between align-items-center mb-4 no-print">
-            <h5 class="fw-bold mb-0"><i class="fa-solid fa-file-pdf text-danger me-2"></i> Format Cetak Surat Keputusan Evaluasi</h5>
-            <button class="btn btn-primary fw-bold" onclick="window.print()">
-              <i class="fa-solid fa-print me-1"></i> Cetak / Simpan PDF
-            </button>
-          </div>
+        <!-- Row 2 Right: Action Buttons & Indeks Kinerja Card -->
+        <div class="span-4 d-flex flex-column gap-3">
+          <button class="btn-action-green" onclick="openAHPModal()">
+            <i class="fa-solid fa-scale-balanced"></i> Perhitungan AHP
+          </button>
 
-          <!-- KOP SURAT RESMI -->
-          <div class="text-center pb-3 mb-4 border-bottom border-dark border-2">
-            <h3 class="fw-bold mb-1">REEGIOLLA THE SHOES</h3>
-            <p class="small mb-1">Jl. Raya Banjaran - Cimaung, Kabupaten Bandung, Jawa Barat</p>
-            <h5 class="fw-bold text-uppercase mt-3 mb-0" style="letter-spacing: 0.05em;">
-              LAPORAN RESMI HASIL PENILAIAN KINERJA KARYAWAN
-            </h5>
-            <p class="small text-muted mb-0">Berdasarkan Metode Analytic Hierarchy Process &amp; Simple Additive Weighting (AHP-SAW)</p>
-          </div>
+          <button class="btn-action-blue" onclick="switchNav('ranking')">
+            <i class="fa-solid fa-calculator"></i> Hitung Peringkat Karyawan
+          </button>
 
-          <div class="mb-3 small">
-            <div><strong>Nomor Laporan:</strong> 041/SPK-REEGIOLLA/EVAL/<span id="reportYear">2026</span></div>
-            <div><strong>Waktu Evaluasi:</strong> Periode Penilaian Kedisiplinan Kerja</div>
-          </div>
+          <button class="btn-action-dark" onclick="switchNav('rekap')">
+            <i class="fa-solid fa-industry"></i> Log Produksi
+          </button>
 
-          <div class="table-responsive mb-4">
-            <table class="table table-bordered table-sm text-center align-middle" id="reportTable">
-              <thead class="table-light">
-                <tr>
-                  <th>No</th>
-                  <th>Nama Karyawan</th>
-                  <th>Jabatan</th>
-                  <th>Divisi</th>
-                  <th>Skor Akhir ($V_i$)</th>
-                  <th>Peringkat</th>
-                  <th>Rekomendasi Manajerial</th>
-                </tr>
-              </thead>
-              <tbody></tbody>
-            </table>
-          </div>
-
-          <!-- Tanda Tangan -->
-          <div class="row text-center mt-5 pt-4">
-            <div class="col-6">
-              <div class="small">Mengetahui,</div>
-              <div class="fw-bold small mb-5">Kepala Operasional Reegiolla</div>
-              <div class="fw-bold text-decoration-underline small">Dedi Suhendar, S.T.</div>
-              <div class="text-muted" style="font-size: 0.72rem;">NIK. 2021-08-012</div>
-            </div>
-            <div class="col-6">
-              <div class="small">Bandung, <span id="reportDate">24 November 2026</span></div>
-              <div class="fw-bold small mb-5">Pengembang Sistem (S.Kom.)</div>
-              <div class="fw-bold text-decoration-underline small">Adli Zain Pribadi, S.Kom.</div>
-              <div class="text-muted" style="font-size: 0.72rem;">NIM. 141122001 (UNIBBA)</div>
-            </div>
+          <div class="perf-avg-card flex-grow-1">
+            <div class="perf-avg-label">RATA-RATA NILAI KESELURUHAN</div>
+            <div class="perf-avg-val">11.50</div>
+            <div class="perf-avg-badge">Indeks Kinerja</div>
           </div>
         </div>
       </div>
 
     </div>
-  </div>
 
+    <!-- ====================================================================
+         PAGE 2: PENILAIAN KARYAWAN (INPUT NILAI)
+         ==================================================================== -->
+    <div id="page-scores" class="tab-view">
+      <div class="header-section">
+        <div>
+          <h1 class="page-title">Penilaian Karyawan</h1>
+          <p class="page-desc">Matriks skor penilaian berkala berdasarkan 5 kriteria SOP Reegiolla The Shoes.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-clipboard-check text-primary"></i> Matriks Nilai Mentah Alternatif (1 - 100)</h5>
+          <button class="btn btn-sm btn-primary fw-bold" onclick="switchNav('ranking')">
+            Hitung Peringkat SAW &rarr;
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table-dark-custom" id="scoresTable">
+            <thead>
+              <tr>
+                <th>NIK</th>
+                <th>Nama Karyawan</th>
+                <th>Divisi</th>
+                <th class="text-center">Presensi (10%)</th>
+                <th class="text-center">Produktivitas (30%)</th>
+                <th class="text-center">Disiplin (20%)</th>
+                <th class="text-center">Kerja Sama (15%)</th>
+                <th class="text-center">Kualitas Kerja (25%)</th>
+              </tr>
+            </thead>
+            <tbody id="scoresBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 3: DATA KARYAWAN
+         ==================================================================== -->
+    <div id="page-employees" class="tab-view">
+      <div class="header-section">
+        <div>
+          <h1 class="page-title">Data Karyawan</h1>
+          <p class="page-desc">Daftar seluruh 12 personel aktif di Reegiolla The Shoes.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-users text-primary"></i> Personel Reegiolla The Shoes</h5>
+          <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30 px-3 py-2">
+            12 Personel Terdaftar
+          </span>
+        </div>
+        <div class="table-responsive">
+          <table class="table-dark-custom">
+            <thead>
+              <tr>
+                <th>No</th>
+                <th>NIK</th>
+                <th>Nama Lengkap</th>
+                <th>Jabatan</th>
+                <th>Departemen / Divisi</th>
+                <th class="text-center">Status</th>
+              </tr>
+            </thead>
+            <tbody id="empTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 4: SOP PEMBERHENTIAN
+         ==================================================================== -->
+    <div id="page-sop" class="tab-view">
+      <div class="header-section">
+        <div>
+          <h1 class="page-title">SOP Pemberhentian Karyawan</h1>
+          <p class="page-desc">Prosedur evaluasi disiplin, peringatan SP, dan catatan penegakan SOP internal.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-triangle-exclamation text-danger"></i> Catatan Penegakan Kedisiplinan &amp; Evaluasi</h5>
+        </div>
+        <div class="table-responsive">
+          <table class="table-dark-custom">
+            <thead>
+              <tr>
+                <th>ID</th>
+                <th>Karyawan</th>
+                <th>Jenis Tindakan</th>
+                <th>Alasan / Pelanggaran</th>
+                <th>Status SOP</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>#1</td>
+                <td class="fw-bold">S</td>
+                <td><span class="badge bg-danger bg-opacity-20 text-danger border border-danger">Layoff / Pengakhiran</span></td>
+                <td>Evaluasi hasil kinerja fatal (&lt; 70). Kegagalan berulang di luar batas toleransi perusahaan.</td>
+                <td><span class="badge bg-secondary">Executed</span></td>
+              </tr>
+              <tr>
+                <td>#2</td>
+                <td class="fw-bold">Udi Sepudin</td>
+                <td><span class="badge bg-warning bg-opacity-20 text-warning border border-warning">Disipliner</span></td>
+                <td>Kinerja mingguan di bawah target minimum (80). Masa pembinaan khusus catatan SP-1.</td>
+                <td><span class="badge bg-warning text-dark">SP1 Issued</span></td>
+              </tr>
+              <tr>
+                <td>#3</td>
+                <td class="fw-bold">Wati</td>
+                <td><span class="badge bg-info bg-opacity-20 text-info border border-info">Evaluasi Mutu</span></td>
+                <td>Tingkat reject melebihi ambang batas toleransi departemen finishing.</td>
+                <td><span class="badge bg-info text-dark">Under Review</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 5: REKAP MINGGUAN
+         ==================================================================== -->
+    <div id="page-rekap" class="tab-view">
+      <div class="header-section">
+        <div>
+          <h1 class="page-title">Rekap Mingguan &amp; Log Produksi</h1>
+          <p class="page-desc">Monitoring akumulasi presensi dan output produksi berkala.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-chart-pie text-info"></i> Rekapitulasi Performa Mingguan</h5>
+        </div>
+        <p class="text-muted small">Data tersinkronisasi otomatis dengan mesin penilaian kualitatif AHP-SAW.</p>
+        <div class="table-responsive">
+          <table class="table-dark-custom">
+            <thead>
+              <tr>
+                <th>Minggu</th>
+                <th>Total Hadir</th>
+                <th>Total Terlambat</th>
+                <th>Total Alpa</th>
+                <th>Efisiensi Rata-rata</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="fw-bold text-primary">Minggu 1</td>
+                <td>95.2%</td>
+                <td>3.1%</td>
+                <td>1.7%</td>
+                <td><span class="badge bg-success bg-opacity-20 text-success">Optimal</span></td>
+              </tr>
+              <tr>
+                <td class="fw-bold text-primary">Minggu 2</td>
+                <td>92.8%</td>
+                <td>4.5%</td>
+                <td>2.7%</td>
+                <td><span class="badge bg-success bg-opacity-20 text-success">Baik</span></td>
+              </tr>
+              <tr>
+                <td class="fw-bold text-primary">Minggu 3</td>
+                <td>94.0%</td>
+                <td>3.8%</td>
+                <td>2.2%</td>
+                <td><span class="badge bg-success bg-opacity-20 text-success">Optimal</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 6: KRITERIA PENILAIAN
+         ==================================================================== -->
+    <div id="page-criteria" class="tab-view">
+      <div class="header-section">
+        <div>
+          <h1 class="page-title">Kriteria Penilaian</h1>
+          <p class="page-desc">Pengaturan bobot dan tipe kriteria untuk perhitungan nilai karyawan (TERKUNCI).</p>
+        </div>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-4">
+          <div class="glass-card p-3 border-start border-4 border-primary">
+            <div class="metric-label mb-1">TOTAL AKUMULASI BOBOT</div>
+            <div class="fs-3 fw-bold text-success">100%</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="glass-card p-3 border-start border-4 border-success">
+            <div class="metric-label mb-1">TIPE BENEFIT (MENGUNTUNGKAN)</div>
+            <div class="fs-3 fw-bold text-success">5</div>
+          </div>
+        </div>
+        <div class="col-4">
+          <div class="glass-card p-3 border-start border-4 border-danger">
+            <div class="metric-label mb-1">TIPE COST (MERUGIKAN)</div>
+            <div class="fs-3 fw-bold text-danger">0</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-sliders text-primary"></i> 5 Kriteria Penilaian Reegiolla The Shoes</h5>
+        </div>
+        <table class="table-dark-custom">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nama Kriteria</th>
+              <th class="text-center">Bobot Relatif (%)</th>
+              <th>Sifat Kriteria</th>
+              <th>Keterangan Integrasi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>C1</td>
+              <td class="fw-bold">Presensi</td>
+              <td class="text-center text-primary fw-bold">10%</td>
+              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
+              <td>Tingkat kehadiran harian SOP</td>
+            </tr>
+            <tr>
+              <td>C2</td>
+              <td class="fw-bold">Produktivitas</td>
+              <td class="text-center text-primary fw-bold">30%</td>
+              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
+              <td>Pencapaian kuota pasang sepatu harian</td>
+            </tr>
+            <tr>
+              <td>C3</td>
+              <td class="fw-bold">Disiplin</td>
+              <td class="text-center text-primary fw-bold">20%</td>
+              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
+              <td>Kepatuhan jadwal shift kerja</td>
+            </tr>
+            <tr>
+              <td>C4</td>
+              <td class="fw-bold">Kerja Sama</td>
+              <td class="text-center text-primary fw-bold">15%</td>
+              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
+              <td>Koordinasi antar lini produksi</td>
+            </tr>
+            <tr>
+              <td>C5</td>
+              <td class="fw-bold">Kualitas Kerja</td>
+              <td class="text-center text-primary fw-bold">25%</td>
+              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
+              <td>Zero reject &amp; ketelitian jahitan sol</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 7: PERINGKAT AKHIR (LEADERBOARD)
+         ==================================================================== -->
+    <div id="page-ranking" class="tab-view">
+      <div class="header-section">
+        <div>
+          <h1 class="page-title">Peringkat Akhir Karyawan</h1>
+          <p class="page-desc">Hasil perhitungan nilai akhir untuk menentukan peringkat karyawan terbaik berdasarkan SAW.</p>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-trophy text-warning"></i> Papan Peringkat Kinerja Reegiolla</h5>
+          <button class="btn btn-sm btn-outline-light" onclick="window.print()">
+            <i class="fa-solid fa-print me-1"></i> Cetak Laporan
+          </button>
+        </div>
+        <div class="table-responsive">
+          <table class="table-dark-custom">
+            <thead>
+              <tr>
+                <th>Peringkat</th>
+                <th>NIK</th>
+                <th>Nama Karyawan</th>
+                <th>Departemen</th>
+                <th class="text-center">Skor Akhir ($V_i$)</th>
+                <th class="text-center">Status Keputusan</th>
+              </tr>
+            </thead>
+            <tbody id="rankingBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<!-- MODAL SIMULASI AHP -->
+<div class="modal fade" id="ahpModal" tabindex="-1" style="display:none;" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content" style="background: #111827; border: 1px solid #1e293b; color: #fff;">
+      <div class="modal-header border-secondary">
+        <h5 class="modal-title fw-bold"><i class="fa-solid fa-scale-balanced text-success me-2"></i> Matriks Perbandingan Berpasangan AHP</h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="closeAHPModal()"></button>
+      </div>
+      <div class="modal-body">
+        <p class="text-muted small">
+          Metode Analytic Hierarchy Process (AHP) digunakan untuk membobot 5 kriteria utama secara konsisten dengan rasio konsistensi ($CR < 0.1$).
+        </p>
+        <div class="table-responsive">
+          <table class="table table-dark table-bordered table-sm text-center">
+            <thead>
+              <tr class="table-secondary text-dark">
+                <th>Kriteria</th>
+                <th>Presensi</th>
+                <th>Produktivitas</th>
+                <th>Disiplin</th>
+                <th>Kerja Sama</th>
+                <th>Kualitas</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="fw-bold text-start">Presensi</td><td>1.00</td><td>0.33</td><td>0.50</td><td>0.67</td><td>0.40</td></tr>
+              <tr><td class="fw-bold text-start">Produktivitas</td><td>3.00</td><td>1.00</td><td>1.50</td><td>2.00</td><td>1.20</td></tr>
+              <tr><td class="fw-bold text-start">Disiplin</td><td>2.00</td><td>0.67</td><td>1.00</td><td>1.33</td><td>0.80</td></tr>
+              <tr><td class="fw-bold text-start">Kerja Sama</td><td>1.50</td><td>0.50</td><td>0.75</td><td>1.00</td><td>0.60</td></tr>
+              <tr><td class="fw-bold text-start">Kualitas</td><td>2.50</td><td>0.83</td><td>1.25</td><td>1.67</td><td>1.00</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="alert alert-success border-0 small mb-0">
+          <i class="fa-solid fa-check-circle me-1"></i> Nilai Eigen Maksimum ($\lambda_{max}$) = 5.02 &bull; <strong>CR = 0.005 (Sangat Konsisten)</strong>
+        </div>
+      </div>
+    </div>
+  </div>
 </div>
 
 <script>
-  // ==========================================================================
-  // DATA DEFAULT RISET REEGIOLLA THE SHOES
-  // ==========================================================================
-  const DEFAULT_CRITERIA = [
-    { id: 1, name: "C1 - Kedisiplinan & Presensi SOP", weight: 0.30, type: "benefit" },
-    { id: 2, name: "C2 - Kualitas Hasil Kerja (Zero Reject)", weight: 0.25, type: "benefit" },
-    { id: 3, name: "C3 - Produktivitas Output Harian", weight: 0.20, type: "benefit" },
-    { id: 4, name: "C4 - Kerjasama Tim & Sikap", weight: 0.15, type: "benefit" },
-    { id: 5, name: "C5 - Pelanggaran SOP / Keterlambatan", weight: 0.10, type: "cost" }
+  // 12 EMPLOYEES DARI DATABASE ASLI REEGIOLLA
+  const employees = [
+    { id: 3, nik: "ID-001", name: "Putri Regina", position: "Operator", department: "Marketing" },
+    { id: 4, nik: "ID-002", name: "Udi Sepudin", position: "Operator", department: "Produksi" },
+    { id: 5, nik: "ID-003", name: "Pian Sopian", position: "Operator", department: "Produksi" },
+    { id: 6, nik: "ID-004", name: "Wawan S", position: "Operator", department: "Produksi" },
+    { id: 7, nik: "ID-005", name: "Dodi H", position: "Operator", department: "Produksi" },
+    { id: 8, nik: "ID-006", name: "Wati", position: "Operator", department: "Finishing" },
+    { id: 9, nik: "ID-007", name: "M.Umo", position: "Operator", department: "Produksi" },
+    { id: 10, nik: "ID-008", name: "Aca Suryandi", position: "Operator", department: "Produksi" },
+    { id: 11, nik: "ID-009", name: "Aneu R", position: "Operator", department: "Marketing" },
+    { id: 12, nik: "ID-010", name: "Irvan E", position: "Operator", department: "Packing" },
+    { id: 18, nik: "ID-011", name: "Adli Zain Pribadi", position: "Operator", department: "Digital Marketing" },
+    { id: 19, nik: "ID-012", name: "S", position: "Operator", department: "Produksi" }
   ];
 
-  const DEFAULT_EMPLOYEES = [
-    { id: 1, name: "Asep Rohmat", position: "Master Cutter", department: "Cutting" },
-    { id: 2, name: "Siti Nurhaliza", position: "Senior Sewing Staff", department: "Sewing" },
-    { id: 3, name: "Rian Hidayat", position: "Operator Assembling", department: "Assembling" },
-    { id: 4, name: "Dadan Ramdani", position: "Quality Control Officer", department: "Finishing" },
-    { id: 5, name: "Yudi Pratama", position: "Staff Logistik & Bahan", department: "Gudang" },
-    { id: 6, name: "Agus Mulyana", position: "Operator Assembling Jr", department: "Assembling" }
-  ];
-
-  // Matriks Nilai Mentah (Skala 1 - 100)
-  const DEFAULT_SCORES = {
-    "1_1": 92, "1_2": 88, "1_3": 95, "1_4": 85, "1_5": 10,
-    "2_1": 96, "2_2": 94, "2_3": 90, "2_4": 92, "2_5": 5,
-    "3_1": 85, "3_2": 82, "3_3": 88, "3_4": 80, "3_5": 15,
-    "4_1": 90, "4_2": 95, "4_3": 85, "4_4": 90, "4_5": 8,
-    "5_1": 82, "5_2": 80, "5_3": 84, "5_4": 85, "5_5": 20,
-    "6_1": 78, "6_2": 75, "6_3": 80, "6_4": 78, "6_5": 25
+  // Matriks Nilai Mentah
+  const rawScores = {
+    3: [90, 85, 90, 88, 92],
+    4: [100, 100, 100, 100, 100],
+    5: [85, 88, 90, 85, 90],
+    6: [80, 82, 85, 80, 85],
+    7: [82, 85, 88, 84, 88],
+    8: [88, 90, 92, 89, 94],
+    9: [80, 80, 82, 80, 82],
+    10: [84, 86, 85, 85, 88],
+    11: [92, 90, 94, 91, 95],
+    12: [85, 88, 86, 85, 88],
+    18: [95, 96, 98, 94, 98],
+    19: [65, 60, 68, 62, 65]
   };
 
-  // State Management
-  let employees = [];
-  let criteria = [];
-  let scores = {};
+  const weights = [0.10, 0.30, 0.20, 0.15, 0.25]; // Total = 1.0 (100%)
 
-  function loadData() {
-    const savedEmp = localStorage.getItem('reegiolla_employees');
-    const savedCrit = localStorage.getItem('reegiolla_criteria');
-    const savedScores = localStorage.getItem('reegiolla_scores');
-
-    employees = savedEmp ? JSON.parse(savedEmp) : [...DEFAULT_EMPLOYEES];
-    criteria = savedCrit ? JSON.parse(savedCrit) : [...DEFAULT_CRITERIA];
-    scores = savedScores ? JSON.parse(savedScores) : { ...DEFAULT_SCORES };
-  }
-
-  function saveData() {
-    localStorage.setItem('reegiolla_employees', JSON.stringify(employees));
-    localStorage.setItem('reegiolla_criteria', JSON.stringify(criteria));
-    localStorage.setItem('reegiolla_scores', JSON.stringify(scores));
-  }
-
-  function resetToDefaultData() {
-    if (confirm("Kembalikan data ke contoh asli riset Reegiolla The Shoes?")) {
-      employees = [...DEFAULT_EMPLOYEES];
-      criteria = [...DEFAULT_CRITERIA];
-      scores = { ...DEFAULT_SCORES };
-      saveData();
-      renderAll();
-    }
-  }
-
-  // ==========================================================================
-  // KALKULASI ALGORITMA SAW (SIMPLE ADDITIVE WEIGHTING)
-  // ==========================================================================
-  function calculateSAW() {
-    if (!employees.length || !criteria.length) return { ranking: [], normalized: {}, extrema: {} };
-
-    // 1. Hitung Max/Min per Kriteria
-    const extrema = {};
-    criteria.forEach(crit => {
-      const vals = employees.map(emp => scores[`${emp.id}_${crit.id}`] ?? 0);
-      if (crit.type === 'benefit') {
-        extrema[crit.id] = vals.length ? Math.max(...vals) : 1;
-      } else {
-        extrema[crit.id] = vals.length ? Math.min(...vals) : 1;
-      }
-      if (extrema[crit.id] === 0) extrema[crit.id] = 1;
-    });
-
-    // 2. Normalisasi Matriks (R) dan Preferensi (V)
-    const normalized = {};
-    const results = [];
-
-    // Normalisasi bobot total agar proporsional
-    const totalWeight = criteria.reduce((sum, c) => sum + (+c.weight), 0) || 1;
-
-    employees.forEach(emp => {
-      let vTotal = 0;
-      normalized[emp.id] = {};
-
-      criteria.forEach(crit => {
-        const x = scores[`${emp.id}_${crit.id}`] ?? 0;
-        const ex = extrema[crit.id];
-        let r = 0;
-
-        if (crit.type === 'benefit') {
-          r = ex !== 0 ? (x / ex) : 0;
-        } else {
-          r = x !== 0 ? (ex / x) : 0;
-        }
-
-        normalized[emp.id][crit.id] = r;
-        const normalizedCritWeight = (+crit.weight) / totalWeight;
-        vTotal += r * normalizedCritWeight;
-      });
-
-      results.push({
-        id: emp.id,
-        name: emp.name,
-        position: emp.position,
-        department: emp.department,
-        score: vTotal
-      });
-    });
-
-    // Urutkan peringkat tertinggi ke terendah
-    results.sort((a, b) => b.score - a.score);
-
-    return { ranking: results, normalized, extrema };
-  }
-
-  // ==========================================================================
-  // RENDERING FUNCTIONS
-  // ==========================================================================
-  function renderAll() {
-    const sawData = calculateSAW();
-    renderDashboard(sawData);
-    renderEmployees();
-    renderCriteria();
-    renderScoresGrid();
-    renderCalculation(sawData);
-    renderRanking(sawData);
-    renderReport(sawData);
-  }
-
-  function renderDashboard(sawData) {
-    document.getElementById('dashTotalEmployees').innerText = employees.length;
-    document.getElementById('dashTotalCriteria').innerText = criteria.length;
-
-    const winner = sawData.ranking[0];
-    if (winner) {
-      document.getElementById('dashTopEmployee').innerText = winner.name;
-      document.getElementById('dashTopScore').innerText = winner.score.toFixed(4);
-      document.getElementById('winnerName').innerText = winner.name;
-      document.getElementById('winnerDept').innerText = `${winner.position} • Divisi ${winner.department}`;
-      document.getElementById('winnerScore').innerText = winner.score.toFixed(4);
-    }
-
-    const tbody = document.querySelector('#dashLeaderboardTable tbody');
-    tbody.innerHTML = '';
-    sawData.ranking.slice(0, 5).forEach((item, idx) => {
-      let badge = `<span class="fw-bold text-muted ps-2">#${idx + 1}</span>`;
-      if (idx === 0) badge = `<span class="badge bg-warning text-dark px-2 py-1"><i class="fa-solid fa-medal"></i> Juara 1</span>`;
-      else if (idx === 1) badge = `<span class="badge bg-secondary text-white px-2 py-1">Juara 2</span>`;
-      else if (idx === 2) badge = `<span class="badge text-white px-2 py-1" style="background:#b45309">Juara 3</span>`;
-
-      const predikat = item.score >= 0.85 ? '<span class="badge bg-success-subtle text-success">Sangat Baik</span>' :
-                       item.score >= 0.70 ? '<span class="badge bg-info-subtle text-info">Baik</span>' :
-                       '<span class="badge bg-warning-subtle text-warning">Cukup</span>';
-
-      tbody.innerHTML += `
-        <tr>
-          <td class="ps-3">${badge}</td>
-          <td class="fw-bold">${item.name}</td>
-          <td><span class="badge bg-light text-dark border">${item.department}</span></td>
-          <td class="text-center fw-bold text-primary">${item.score.toFixed(4)}</td>
-          <td class="text-center">${predikat}</td>
-        </tr>
-      `;
-    });
-  }
-
+  // Render Employee Table
   function renderEmployees() {
-    const tbody = document.querySelector('#employeesTable tbody');
+    const tbody = document.getElementById('empTableBody');
     tbody.innerHTML = '';
     employees.forEach((emp, i) => {
       tbody.innerHTML += `
         <tr>
-          <td class="ps-3">${i + 1}</td>
+          <td>${i + 1}</td>
+          <td class="font-monospace text-primary fw-bold">${emp.nik}</td>
           <td class="fw-bold">${emp.name}</td>
           <td>${emp.position}</td>
-          <td><span class="badge bg-light text-dark border">${emp.department}</span></td>
-          <td class="text-center">
-            <button class="btn btn-sm btn-outline-danger" onclick="handleDeleteEmployee(${emp.id})">
-              <i class="fa-solid fa-trash"></i>
-            </button>
-          </td>
+          <td><span class="badge bg-secondary bg-opacity-25 border border-secondary">${emp.department}</span></td>
+          <td class="text-center"><span class="badge bg-success bg-opacity-20 text-success border border-success">Aktif</span></td>
         </tr>
       `;
     });
   }
 
-  function renderCriteria() {
-    const tbody = document.querySelector('#criteriaTable tbody');
+  // Render Scores Table
+  function renderScores() {
+    const tbody = document.getElementById('scoresBody');
     tbody.innerHTML = '';
-    criteria.forEach(crit => {
+    employees.forEach(emp => {
+      const s = rawScores[emp.id] || [80, 80, 80, 80, 80];
       tbody.innerHTML += `
         <tr>
-          <td class="ps-3 fw-bold text-primary">${crit.name.split(' - ')[0] || crit.name}</td>
-          <td class="fw-semibold">${crit.name}</td>
-          <td><span class="badge bg-light text-dark border">${(+crit.weight).toFixed(2)} (${Math.round(crit.weight * 100)}%)</span></td>
-          <td>
-            <span class="badge ${crit.type === 'benefit' ? 'bg-success' : 'bg-warning text-dark'}">
-              ${crit.type.toUpperCase()}
-            </span>
-          </td>
-          <td class="text-center">
-            <button class="btn btn-sm btn-outline-danger" onclick="handleDeleteCriteria(${crit.id})">
-              <i class="fa-solid fa-trash"></i>
-            </button>
-          </td>
+          <td class="font-monospace text-primary fw-bold">${emp.nik}</td>
+          <td class="fw-bold">${emp.name}</td>
+          <td><span class="badge bg-secondary bg-opacity-25">${emp.department}</span></td>
+          <td class="text-center">${s[0]}</td>
+          <td class="text-center">${s[1]}</td>
+          <td class="text-center">${s[2]}</td>
+          <td class="text-center">${s[3]}</td>
+          <td class="text-center">${s[4]}</td>
         </tr>
       `;
     });
   }
 
-  function renderScoresGrid() {
-    const thead = document.querySelector('#scoresGridTable thead');
-    const tbody = document.querySelector('#scoresGridTable tbody');
+  // Calculate SAW Ranking
+  function calculateAndRenderRanking() {
+    // 1. Max values
+    const maxVals = [100, 100, 100, 100, 100];
+    const results = [];
 
-    let headHtml = `<tr><th class="ps-3">Nama Karyawan</th><th>Divisi</th>`;
-    criteria.forEach(c => {
-      headHtml += `<th class="text-center">${c.name.split(' - ')[0] || c.name}</th>`;
-    });
-    headHtml += `</tr>`;
-    thead.innerHTML = headHtml;
-
-    let bodyHtml = '';
     employees.forEach(emp => {
-      bodyHtml += `<tr><td class="ps-3 fw-bold">${emp.name}</td><td><span class="badge bg-light text-dark border">${emp.department}</span></td>`;
-      criteria.forEach(c => {
-        const val = scores[`${emp.id}_${c.id}`] ?? 80;
-        bodyHtml += `
-          <td class="text-center">
-            <input type="number" min="0" max="100" class="form-control form-control-sm text-center d-inline-block" 
-                   style="width: 75px;" value="${val}" onchange="updateScore(${emp.id}, ${c.id}, this.value)">
-          </td>
-        `;
+      const s = rawScores[emp.id] || [80, 80, 80, 80, 80];
+      let vScore = 0;
+      for (let j = 0; j < 5; j++) {
+        const r = s[j] / maxVals[j];
+        vScore += r * weights[j];
+      }
+      results.push({
+        nik: emp.nik,
+        name: emp.name,
+        department: emp.department,
+        score: vScore
       });
-      bodyHtml += `</tr>`;
     });
-    tbody.innerHTML = bodyHtml;
-  }
 
-  function renderCalculation(sawData) {
-    // Matriks X
-    const theadX = document.querySelector('#calcMatrixX thead');
-    const tbodyX = document.querySelector('#calcMatrixX tbody');
-    let hX = `<tr><th class="ps-3">Alternatif (Karyawan)</th>`;
-    criteria.forEach(c => hX += `<th class="text-center">${c.name.split(' - ')[0]}</th>`);
-    hX += `</tr>`;
-    theadX.innerHTML = hX;
+    // Sort descending
+    results.sort((a, b) => b.score - a.score);
 
-    let bX = '';
-    employees.forEach(emp => {
-      bX += `<tr><td class="ps-3 fw-bold">${emp.name}</td>`;
-      criteria.forEach(c => {
-        bX += `<td class="text-center">${scores[`${emp.id}_${c.id}`] ?? 0}</td>`;
-      });
-      bX += `</tr>`;
-    });
-    tbodyX.innerHTML = bX;
-
-    // Matriks R (Normalized)
-    const theadR = document.querySelector('#calcMatrixR thead');
-    const tbodyR = document.querySelector('#calcMatrixR tbody');
-    theadR.innerHTML = hX;
-
-    let bR = '';
-    employees.forEach(emp => {
-      bR += `<tr><td class="ps-3 fw-bold">${emp.name}</td>`;
-      criteria.forEach(c => {
-        const normVal = sawData.normalized[emp.id]?.[c.id] ?? 0;
-        bR += `<td class="text-center text-primary fw-bold">${normVal.toFixed(4)}</td>`;
-      });
-      bR += `</tr>`;
-    });
-    tbodyR.innerHTML = bR;
-
-    // Matriks V (Preference)
-    const tbodyV = document.querySelector('#calcMatrixV tbody');
-    let bV = '';
-    sawData.ranking.forEach(r => {
-      bV += `
-        <tr>
-          <td class="ps-3 fw-bold">${r.name}</td>
-          <td>${r.department}</td>
-          <td class="text-center small text-muted font-monospace">Hasil perkalian matriks R × Bobot W</td>
-          <td class="text-center fw-bold text-success fs-6">${r.score.toFixed(4)}</td>
-        </tr>
-      `;
-    });
-    tbodyV.innerHTML = bV;
-  }
-
-  function renderRanking(sawData) {
-    const tbody = document.querySelector('#rankingTable tbody');
+    const tbody = document.getElementById('rankingBody');
     tbody.innerHTML = '';
-
-    const winner = sawData.ranking[0];
-    if (winner) {
-      document.getElementById('rankWinnerName').innerText = winner.name;
-      document.getElementById('rankWinnerPosition').innerText = `${winner.position} • Divisi ${winner.department}`;
-      document.getElementById('rankWinnerScore').innerText = winner.score.toFixed(4);
-    }
-
-    sawData.ranking.forEach((item, idx) => {
+    results.forEach((item, idx) => {
       let badge = `<span class="fw-bold text-muted ps-2">#${idx + 1}</span>`;
-      if (idx === 0) badge = `<span class="badge bg-warning text-dark px-3 py-2"><i class="fa-solid fa-trophy me-1"></i> JUARA 1</span>`;
-      else if (idx === 1) badge = `<span class="badge bg-secondary text-white px-3 py-2">JUARA 2</span>`;
-      else if (idx === 2) badge = `<span class="badge text-white px-3 py-2" style="background:#b45309">JUARA 3</span>`;
+      if (idx === 0) badge = `<span class="badge bg-warning text-dark px-2 py-1"><i class="fa-solid fa-trophy"></i> Juara 1</span>`;
+      else if (idx === 1) badge = `<span class="badge bg-secondary text-white px-2 py-1">Juara 2</span>`;
+      else if (idx === 2) badge = `<span class="badge text-white px-2 py-1" style="background:#b45309">Juara 3</span>`;
 
-      const predikat = item.score >= 0.85 ? '<span class="badge bg-success-subtle text-success border border-success">Sangat Baik (Promosi / Bonus)</span>' :
-                       item.score >= 0.70 ? '<span class="badge bg-info-subtle text-info border border-info">Baik (Pertahankan)</span>' :
-                       '<span class="badge bg-warning-subtle text-warning border border-warning">Cukup (Perlu Evaluasi)</span>';
+      const status = item.score >= 0.90 ? '<span class="badge bg-success bg-opacity-20 text-success border border-success">Sangat Baik (Prioritas Bonus)</span>' :
+                     item.score >= 0.80 ? '<span class="badge bg-info bg-opacity-20 text-info border border-info">Baik (Pertahankan)</span>' :
+                     '<span class="badge bg-warning bg-opacity-20 text-warning border border-warning">Cukup (Perlu Pembinaan)</span>';
 
       tbody.innerHTML += `
-        <tr class="${idx === 0 ? 'table-warning bg-opacity-25' : ''}">
-          <td class="ps-3">${badge}</td>
+        <tr class="${idx === 0 ? 'table-warning bg-opacity-10' : ''}">
+          <td>${badge}</td>
+          <td class="font-monospace text-primary fw-bold">${item.nik}</td>
           <td class="fw-bold">${item.name}</td>
-          <td>${item.position} <span class="badge bg-light text-dark border ms-1">${item.department}</span></td>
-          <td class="text-center fw-bold ${idx === 0 ? 'text-success fs-5' : 'text-primary'}">${item.score.toFixed(4)}</td>
-          <td class="text-center">${predikat}</td>
-        </tr>
-      `;
-    });
-  }
-
-  function renderReport(sawData) {
-    const tbody = document.querySelector('#reportTable tbody');
-    tbody.innerHTML = '';
-    sawData.ranking.forEach((item, idx) => {
-      const reco = idx === 0 ? "Diprioritaskan Promosi Jabatan & Bonus Utama" :
-                   idx <= 2 ? "Diberikan Insentif Kinerja Berkala" : "Memenuhi Standar Kinerja Minimum";
-      tbody.innerHTML += `
-        <tr>
-          <td>${idx + 1}</td>
-          <td class="fw-bold">${item.name}</td>
-          <td>${item.position}</td>
           <td>${item.department}</td>
-          <td class="fw-bold">${item.score.toFixed(4)}</td>
-          <td>Peringkat #${idx + 1}</td>
-          <td class="text-start">${reco}</td>
+          <td class="text-center fw-bold ${idx === 0 ? 'text-success fs-6' : 'text-primary'}">${item.score.toFixed(4)}</td>
+          <td class="text-center">${status}</td>
         </tr>
       `;
     });
   }
 
-  // ==========================================================================
-  // EVENT HANDLERS
-  // ==========================================================================
-  function updateScore(empId, critId, val) {
-    scores[`${empId}_${critId}`] = parseFloat(val) || 0;
-    saveData();
-    const sawData = calculateSAW();
-    renderDashboard(sawData);
-    renderCalculation(sawData);
-    renderRanking(sawData);
-    renderReport(sawData);
-  }
-
-  function handleAddEmployee(e) {
-    e.preventDefault();
-    const name = document.getElementById('empName').value.trim();
-    const pos = document.getElementById('empPosition').value.trim();
-    const dept = document.getElementById('empDept').value;
-    if (!name) return;
-
-    const newId = employees.length ? Math.max(...employees.map(x => x.id)) + 1 : 1;
-    employees.push({ id: newId, name, position: pos, department: dept });
-
-    // Seed default scores
-    criteria.forEach(c => {
-      scores[`${newId}_${c.id}`] = 80;
-    });
-
-    saveData();
-    renderAll();
-    document.getElementById('addEmployeeForm').reset();
-    alert("Karyawan baru berhasil ditambahkan!");
-  }
-
-  function handleDeleteEmployee(id) {
-    if (confirm("Hapus data karyawan ini dari daftar evaluasi?")) {
-      employees = employees.filter(e => e.id !== id);
-      saveData();
-      renderAll();
-    }
-  }
-
-  function handleAddCriteria(e) {
-    e.preventDefault();
-    const name = document.getElementById('critName').value.trim();
-    const weight = parseFloat(document.getElementById('critWeight').value) || 0.1;
-    const type = document.getElementById('critType').value;
-    if (!name) return;
-
-    const newId = criteria.length ? Math.max(...criteria.map(x => x.id)) + 1 : 1;
-    criteria.push({ id: newId, name, weight, type });
-
-    employees.forEach(emp => {
-      scores[`${emp.id}_${newId}`] = 80;
-    });
-
-    saveData();
-    renderAll();
-    document.getElementById('addCriteriaForm').reset();
-    alert("Kriteria penilaian berhasil ditambahkan!");
-  }
-
-  function handleDeleteCriteria(id) {
-    if (criteria.length <= 1) {
-      alert("Minimal harus ada 1 kriteria penilaian!");
-      return;
-    }
-    if (confirm("Hapus kriteria ini?")) {
-      criteria = criteria.filter(c => c.id !== id);
-      saveData();
-      renderAll();
-    }
-  }
-
-  // Navigation tab switcher
-  const tabTitles = {
-    dashboard: { title: "Dashboard Evaluasi Kinerja Karyawan", desc: "Ringkasan metrik keputusan dan pemenang kinerja Reegiolla The Shoes" },
-    employees: { title: "Kelola Data Karyawan", desc: "Daftar pegawai divisi Cutting, Sewing, Assembling, Finishing, dan Gudang" },
-    criteria: { title: "Kriteria & Bobot Penilaian SOP", desc: "Konfigurasi kriteria Benefit & Cost terintegrasi standar operasional" },
-    scores: { title: "Input Nilai Mentah Alternatif", desc: "Matriks skor evaluasi harian/bulanan setiap karyawan" },
-    calculate: { title: "Matriks Perhitungan Algoritma SAW", desc: "Normalisasi matriks kinerja dan formulasi nilai preferensi" },
-    ranking: { title: "Papan Peringkat Hasil Keputusan", desc: "Leaderboard akhir untuk pertimbangan pimpinan dan manajemen" },
-    report: { title: "Cetak Laporan Hasil Evaluasi", desc: "Dokumen resmi siap cetak/ekspor PDF dengan tanda tangan pimpinan" }
-  };
-
-  function switchTab(tabKey) {
-    document.querySelectorAll('.nav-tabs-custom').forEach(el => el.classList.remove('active-view'));
-    const target = document.getElementById('view-' + tabKey);
-    if (target) target.classList.add('active-view');
+  // Switch Navigation
+  function switchNav(pageKey) {
+    document.querySelectorAll('.tab-view').forEach(p => p.classList.remove('active-tab'));
+    const target = document.getElementById('page-' + pageKey);
+    if (target) target.classList.add('active-tab');
 
     document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
-    const activeNav = document.querySelector(`.sidebar-nav a[onclick="switchTab('${tabKey}')"]`);
-    if (activeNav) activeNav.classList.add('active');
-
-    const meta = tabTitles[tabKey] || tabTitles.dashboard;
-    document.getElementById('currentTabTitle').innerText = meta.title;
-    document.getElementById('currentTabDesc').innerText = meta.desc;
-
-    // Mobile sidebar auto-close
-    if (window.innerWidth < 992) {
-      document.getElementById('sidebar').classList.remove('show');
-    }
+    const clicked = Array.from(document.querySelectorAll('.sidebar-nav a')).find(a => a.getAttribute('onclick')?.includes(pageKey));
+    if (clicked) clicked.classList.add('active');
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function toggleSidebar() {
-    document.getElementById('sidebar').classList.toggle('show');
+  function openAHPModal() {
+    const modal = document.getElementById('ahpModal');
+    modal.style.display = 'block';
+    modal.classList.add('show');
   }
 
-  // Initialize
-  loadData();
-  renderAll();
+  function closeAHPModal() {
+    const modal = document.getElementById('ahpModal');
+    modal.style.display = 'none';
+    modal.classList.remove('show');
+  }
+
+  // Init Chart (Identical to Screenshot)
+  window.addEventListener('DOMContentLoaded', () => {
+    renderEmployees();
+    renderScores();
+    calculateAndRenderRanking();
+
+    const canvas = document.getElementById('performanceChart');
+    if (canvas) {
+      const ctx = canvas.getContext('2d');
+      const gradient = ctx.createLinearGradient(0, 0, 0, 300);
+      gradient.addColorStop(0, 'rgba(59, 130, 246, 0.45)');
+      gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
+
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: ['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'],
+          datasets: [{
+            data: [0.75, 0.82, 0.79, 0.91, 0.88, 0.94, 0.96],
+            borderColor: '#3b82f6',
+            backgroundColor: gradient,
+            fill: true,
+            tension: 0.45,
+            borderWidth: 3,
+            pointRadius: 3,
+            pointHoverRadius: 6,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#3b82f6'
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { display: false } },
+          scales: {
+            y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#64748b', font: { size: 10, weight: '700' } } },
+            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#64748b', font: { size: 10, weight: '700' } } }
+          }
+        }
+      });
+    }
+  });
 </script>
 
 </body>
