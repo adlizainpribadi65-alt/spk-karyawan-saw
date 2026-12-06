@@ -3,19 +3,14 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Reegioella Hub — Sistem Pendukung Keputusan Kinerja Karyawan</title>
+  <title>Reegioella Hub — SPK Kinerja Karyawan (AHP &amp; SAW)</title>
 
-  <!-- Favicon & Fonts -->
   <link rel="icon" href="assets/img/logo_ry.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
-  
-  <!-- Bootstrap 5 & FontAwesome -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
-  
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 
   <style>
@@ -23,6 +18,7 @@
       --bg-body: #0b0f19;
       --bg-card: #111827;
       --bg-card-hover: #172033;
+      --bg-input: #0f172a;
       --sidebar-bg: #0c101d;
       --border-color: #1e293b;
       --text-main: #f8fafc;
@@ -31,9 +27,23 @@
       --primary: #3b82f6;
       --primary-dark: #2563eb;
       --success: #10b981;
+      --warning: #f59e0b;
+      --danger: #ef4444;
       --purple: #8b5cf6;
       --font-sans: 'Inter', sans-serif;
       --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    html[data-theme="light"] {
+      --bg-body: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-card-hover: #f8fafc;
+      --bg-input: #f8fafc;
+      --sidebar-bg: #0f172a;
+      --border-color: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #475569;
+      --text-dim: #64748b;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -45,21 +55,21 @@
       min-height: 100vh;
       overflow-x: hidden;
       display: flex;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    /* Layout Wrapper */
     .app-container {
       display: flex;
       width: 100%;
       min-height: 100vh;
     }
 
-    /* SIDEBAR (Match screenshot perfectly) */
+    /* SIDEBAR */
     .sidebar {
-      width: 250px;
-      min-width: 250px;
+      width: 260px;
+      min-width: 260px;
       background: var(--sidebar-bg);
-      border-right: 1px solid var(--border-color);
+      border-right: 1px solid #1e293b;
       display: flex;
       flex-direction: column;
       position: sticky;
@@ -73,7 +83,7 @@
       text-align: center;
       padding-bottom: 16px;
       margin-bottom: 14px;
-      border-bottom: 1px solid var(--border-color);
+      border-bottom: 1px solid #1e293b;
       position: relative;
     }
 
@@ -116,6 +126,14 @@
       text-transform: uppercase;
     }
 
+    .brand-subtitle {
+      font-size: 0.65rem;
+      color: #60a5fa;
+      font-weight: 600;
+      letter-spacing: 0.8px;
+      margin-top: 2px;
+    }
+
     .sidebar-nav {
       list-style: none;
       flex-grow: 1;
@@ -152,7 +170,7 @@
     }
 
     .nav-item:hover {
-      background: rgba(255, 255, 255, 0.04);
+      background: rgba(255, 255, 255, 0.05);
       color: #f8fafc;
     }
 
@@ -172,6 +190,7 @@
       font-size: 0.82rem;
       background: rgba(255, 255, 255, 0.04);
       color: #94a3b8;
+      flex-shrink: 0;
     }
 
     .nav-item.active .nav-icon-box {
@@ -179,8 +198,18 @@
       color: #ffffff;
     }
 
+    .nav-badge-count {
+      margin-left: auto;
+      font-size: 0.68rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      font-family: var(--font-mono);
+    }
+
     .sidebar-footer {
-      border-top: 1px solid var(--border-color);
+      border-top: 1px solid #1e293b;
       padding-top: 14px;
       margin-top: 10px;
     }
@@ -189,8 +218,8 @@
       display: flex;
       align-items: center;
       gap: 10px;
-      background: rgba(255, 255, 255, 0.02);
-      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid #1e293b;
       border-radius: 10px;
       padding: 8px 10px;
     }
@@ -217,30 +246,37 @@
       gap: 5px;
     }
 
+    .user-sub-tag {
+      font-size: 0.65rem;
+      color: #64748b;
+    }
+
     .role-dot {
       width: 6px;
       height: 6px;
       border-radius: 50%;
       background: var(--success);
+      display: inline-block;
     }
 
     .footer-actions {
       display: flex;
       align-items: center;
-      gap: 6px;
+      gap: 4px;
     }
 
     .icon-btn {
       background: transparent;
       border: none;
-      color: #64748b;
+      color: #94a3b8;
       cursor: pointer;
-      font-size: 0.85rem;
-      padding: 4px;
-      transition: color 0.15s ease;
+      font-size: 0.88rem;
+      padding: 6px;
+      border-radius: 6px;
+      transition: all 0.15s ease;
     }
 
-    .icon-btn:hover { color: #f8fafc; }
+    .icon-btn:hover { color: #ffffff; background: rgba(255,255,255,0.08); }
 
     /* CONTENT MAIN */
     .content-main {
@@ -250,12 +286,29 @@
       overflow-y: auto;
     }
 
+    .mobile-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
     /* Top Header */
     .header-section {
       display: flex;
       align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
       gap: 16px;
       margin-bottom: 24px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 16px;
     }
 
     .dashboard-logo-ring {
@@ -267,7 +320,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.25);
       flex-shrink: 0;
     }
 
@@ -278,11 +331,11 @@
     }
 
     .page-title {
-      font-size: 1.7rem;
+      font-size: 1.65rem;
       font-weight: 800;
       letter-spacing: -0.02em;
       margin-bottom: 2px;
-      color: #ffffff;
+      color: var(--text-main);
     }
 
     .page-desc {
@@ -291,7 +344,7 @@
       margin-bottom: 0;
     }
 
-    /* BENTO GRID (Match screenshot) */
+    /* BENTO GRID */
     .bento-grid {
       display: grid;
       grid-template-columns: repeat(12, 1fr);
@@ -299,6 +352,7 @@
     }
 
     .span-4 { grid-column: span 4; }
+    .span-6 { grid-column: span 6; }
     .span-8 { grid-column: span 8; }
     .span-12 { grid-column: span 12; }
 
@@ -311,18 +365,19 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 130px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+      min-height: 132px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14);
     }
 
     .metric-card.border-green { border-left: 5px solid var(--success) !important; }
     .metric-card.border-blue { border-left: 5px solid var(--primary) !important; }
     .metric-card.border-purple { border-left: 5px solid var(--purple) !important; }
+    .metric-card.border-amber { border-left: 5px solid var(--warning) !important; }
 
     .metric-label {
       font-size: 0.72rem;
       font-weight: 700;
-      color: #94a3b8;
+      color: var(--text-muted);
       text-transform: uppercase;
       letter-spacing: 0.08em;
       display: flex;
@@ -331,39 +386,42 @@
     }
 
     .metric-val {
-      font-size: 2.2rem;
+      font-size: 2.15rem;
       font-weight: 800;
       line-height: 1.1;
       margin: 8px 0;
-      color: #ffffff;
+      color: var(--text-main);
     }
 
     .metric-val.blue { color: #60a5fa; }
-    .metric-val.purple { color: #c084fc; }
+    .metric-val.purple { color: #a855f7; }
+    .metric-val.green { color: var(--success); }
 
     .metric-sub {
       font-size: 0.74rem;
       font-weight: 700;
-      color: #94a3b8;
+      color: var(--text-muted);
       display: flex;
       align-items: center;
       gap: 6px;
       letter-spacing: 0.04em;
     }
 
-    /* Chart & Right Bento Panel */
+    /* Glass Card */
     .glass-card {
       background: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 14px;
       padding: 20px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
     }
 
     .card-header-bar {
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
       padding-bottom: 14px;
       margin-bottom: 14px;
       border-bottom: 1px solid var(--border-color);
@@ -373,88 +431,70 @@
       font-size: 0.95rem;
       font-weight: 700;
       margin: 0;
-      color: #ffffff;
+      color: var(--text-main);
       display: flex;
       align-items: center;
       gap: 8px;
     }
 
-    /* Action Buttons in Screenshot */
+    /* Action Buttons */
     .btn-action-green {
       background: #10b981;
       color: #ffffff;
       border: none;
       border-radius: 12px;
-      padding: 14px 18px;
+      padding: 13px 18px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.3);
+      box-shadow: 0 4px 14px rgba(16, 185, 129, 0.28);
       transition: all 0.2s ease;
-      text-decoration: none;
     }
-
-    .btn-action-green:hover {
-      background: #059669;
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
+    .btn-action-green:hover { background: #059669; color: #fff; transform: translateY(-2px); }
 
     .btn-action-blue {
       background: #2563eb;
       color: #ffffff;
       border: none;
       border-radius: 12px;
-      padding: 14px 18px;
+      padding: 13px 18px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
-      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.35);
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.32);
       transition: all 0.2s ease;
-      text-decoration: none;
     }
-
-    .btn-action-blue:hover {
-      background: #1d4ed8;
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
+    .btn-action-blue:hover { background: #1d4ed8; color: #fff; transform: translateY(-2px); }
 
     .btn-action-dark {
-      background: #1e293b;
-      color: #ffffff;
+      background: var(--bg-card-hover);
+      color: var(--text-main);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 14px 18px;
+      padding: 13px 18px;
       font-weight: 700;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       display: flex;
       align-items: center;
       justify-content: center;
       gap: 8px;
       cursor: pointer;
       transition: all 0.2s ease;
-      text-decoration: none;
     }
-
-    .btn-action-dark:hover {
-      background: #334155;
-      color: #ffffff;
-      transform: translateY(-2px);
-    }
+    .btn-action-dark:hover { border-color: var(--primary); transform: translateY(-2px); }
 
     /* Performance Average Card */
     .perf-avg-card {
-      background: rgba(30, 41, 59, 0.5);
-      border: 1px solid var(--border-color);
+      background: rgba(37, 99, 235, 0.08);
+      border: 1px solid rgba(59, 130, 246, 0.25);
       border-radius: 14px;
       padding: 20px;
       text-align: center;
@@ -474,18 +514,19 @@
     }
 
     .perf-avg-val {
-      font-size: 2.7rem;
+      font-size: 2.5rem;
       font-weight: 800;
-      color: #ffffff;
-      line-height: 1;
+      color: var(--text-main);
+      line-height: 1.05;
       margin-bottom: 6px;
+      font-family: var(--font-mono);
     }
 
     .perf-avg-badge {
       font-size: 0.72rem;
       font-weight: 700;
       background: rgba(59, 130, 246, 0.2);
-      color: #93c5fd;
+      color: #60a5fa;
       border: 1px solid rgba(59, 130, 246, 0.35);
       padding: 3px 12px;
       border-radius: 999px;
@@ -500,33 +541,194 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
-    /* Tables (Dark Theme) */
+    /* Form controls */
+    .form-control-theme, .form-select-theme {
+      background-color: var(--bg-input) !important;
+      color: var(--text-main) !important;
+      border: 1px solid var(--border-color) !important;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      padding: 8px 12px;
+    }
+
+    .form-control-theme:focus, .form-select-theme:focus {
+      border-color: var(--primary) !important;
+      box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.18) !important;
+      outline: none;
+    }
+
+    .score-input-cell {
+      width: 72px;
+      text-align: center;
+      font-family: var(--font-mono);
+      font-weight: 600;
+      padding: 5px 6px !important;
+    }
+
+    /* Tables */
     .table-dark-custom {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.88rem;
+      font-size: 0.87rem;
     }
 
     .table-dark-custom th {
-      background: rgba(255, 255, 255, 0.04);
-      color: #94a3b8;
+      background: rgba(148, 163, 184, 0.07);
+      color: var(--text-muted);
       font-weight: 700;
-      font-size: 0.74rem;
+      font-size: 0.73rem;
       text-transform: uppercase;
       letter-spacing: 0.05em;
-      padding: 12px 16px;
+      padding: 12px 14px;
       border-bottom: 1px solid var(--border-color);
+      white-space: nowrap;
     }
 
     .table-dark-custom td {
-      padding: 12px 16px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.04);
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--border-color);
       vertical-align: middle;
-      color: #e2e8f0;
+      color: var(--text-main);
     }
 
     .table-dark-custom tr:hover {
-      background: rgba(255, 255, 255, 0.02);
+      background: rgba(59, 130, 246, 0.04);
+    }
+
+    /* Sub-tabs (e.g., Ranking vs SAW Steps) */
+    .subtab-bar {
+      display: inline-flex;
+      gap: 6px;
+      background: var(--bg-input);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border-color);
+    }
+
+    .subtab-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      font-weight: 700;
+      padding: 7px 14px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .subtab-btn.active {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    /* Modal Backdrop */
+    .custom-modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.75);
+      backdrop-filter: blur(4px);
+      z-index: 1050;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .custom-modal-backdrop.open {
+      display: flex;
+    }
+
+    .custom-modal-box {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 560px;
+      max-height: 92vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+      color: var(--text-main);
+      animation: fadeIn 0.18s ease;
+    }
+
+    .custom-modal-box.modal-xl-box { max-width: 980px; }
+    .custom-modal-box.modal-lg-box { max-width: 780px; }
+
+    .custom-modal-header {
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .custom-modal-body { padding: 20px 22px; }
+    .custom-modal-footer {
+      padding: 14px 22px;
+      border-top: 1px solid var(--border-color);
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+    }
+
+    /* Toast Notification */
+    .toast-container-custom {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 2000;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .toast-pill {
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid rgba(59, 130, 246, 0.4);
+      border-left: 4px solid var(--success);
+      border-radius: 10px;
+      padding: 12px 18px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .toast-pill.warn { border-left-color: var(--warning); }
+    .toast-pill.err { border-left-color: var(--danger); }
+
+    /* Official Print Report */
+    .official-report-sheet {
+      background: #ffffff;
+      color: #1e293b;
+      padding: 32px;
+      border-radius: 10px;
+    }
+
+    .official-report-sheet table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 16px 0;
+      font-size: 0.85rem;
+    }
+
+    .official-report-sheet th, .official-report-sheet td {
+      border: 1px solid #cbd5e1;
+      padding: 8px 10px;
+    }
+
+    .official-report-sheet th {
+      background: #f1f5f9;
+      color: #0f172a;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
     }
 
     @keyframes pulse {
@@ -534,86 +736,114 @@
       50% { opacity: 0.4; }
     }
 
-    /* Responsive */
     @media (max-width: 992px) {
       .app-container { flex-direction: column; }
-      .sidebar { width: 100%; height: auto; position: static; }
-      .span-4, .span-8 { grid-column: span 12; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: static;
+        display: none;
+      }
+      .sidebar.mobile-open { display: flex; }
+      .mobile-topbar { display: flex; }
+      .span-4, .span-6, .span-8 { grid-column: span 12; }
       .content-main { padding: 16px; }
+    }
+
+    @media print {
+      body { background: #ffffff !important; color: #000000 !important; display: block !important; }
+      .app-container, .toast-container-custom, .no-print { display: none !important; }
+      #reportModal {
+        display: block !important;
+        position: static !important;
+        background: transparent !important;
+        padding: 0 !important;
+        overflow: visible !important;
+      }
+      #reportModal .custom-modal-box {
+        border: none !important;
+        box-shadow: none !important;
+        max-width: 100% !important;
+        max-height: none !important;
+        overflow: visible !important;
+      }
+      #reportModal .custom-modal-header,
+      #reportModal .custom-modal-footer { display: none !important; }
+      #reportModal .custom-modal-body { padding: 0 !important; }
+      .official-report-sheet { padding: 0 !important; }
     }
   </style>
 </head>
 <body>
 
 <div class="app-container">
-  
-  <!-- SIDEBAR (100% Sesuai Screenshot Asli Reegioella) -->
-  <aside class="sidebar">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar" id="appSidebar">
     <div class="brand-section">
       <div class="brand-logo-ring">
         <img src="assets/img/logo_ry.png" alt="RY" onerror="this.src='https://avatars.githubusercontent.com/u/187979644?v=4'">
       </div>
       <div class="brand-title">REEGIOELLA</div>
-      <div class="brand-status-dot"></div>
+      <div class="brand-subtitle">SPK KINERJA • AHP &amp; SAW</div>
+      <div class="brand-status-dot" title="Sistem Aktif"></div>
     </div>
 
     <ul class="sidebar-nav">
-      <!-- MENU UTAMA -->
       <div class="sidebar-title"><i class="fa-solid fa-compass"></i> MENU UTAMA</div>
       <li>
-        <a class="nav-item active" onclick="switchNav('dashboard')">
+        <a class="nav-item active" data-nav="dashboard" onclick="switchNav('dashboard')">
           <div class="nav-icon-box"><i class="fa-solid fa-table-cells-large"></i></div>
           <span>Beranda</span>
         </a>
       </li>
 
-      <!-- PENILAIAN KINERJA -->
       <div class="sidebar-title"><i class="fa-solid fa-star"></i> PENILAIAN KINERJA</div>
       <li>
-        <a class="nav-item" onclick="switchNav('scores')">
+        <a class="nav-item" data-nav="scores" onclick="switchNav('scores')">
           <div class="nav-icon-box"><i class="fa-solid fa-clipboard-check"></i></div>
           <span>Penilaian Karyawan</span>
         </a>
       </li>
 
-      <!-- DATA KARYAWAN -->
       <div class="sidebar-title"><i class="fa-solid fa-fingerprint"></i> DATA KARYAWAN</div>
       <li>
-        <a class="nav-item" onclick="switchNav('employees')">
+        <a class="nav-item" data-nav="employees" onclick="switchNav('employees')">
           <div class="nav-icon-box"><i class="fa-solid fa-id-badge"></i></div>
           <span>Data Karyawan</span>
+          <span class="nav-badge-count" id="navEmpCount">12</span>
         </a>
       </li>
       <li>
-        <a class="nav-item" onclick="switchNav('sop')">
+        <a class="nav-item" data-nav="sop" onclick="switchNav('sop')">
           <div class="nav-icon-box" style="color: #ef4444;"><i class="fa-solid fa-file-shield"></i></div>
           <span>SOP Pemberhentian</span>
+          <span class="nav-badge-count" id="navSopCount">3</span>
         </a>
       </li>
 
-      <!-- HASIL PENILAIAN -->
       <div class="sidebar-title"><i class="fa-solid fa-brain"></i> HASIL PENILAIAN</div>
       <li>
-        <a class="nav-item" onclick="switchNav('rekap')">
+        <a class="nav-item" data-nav="rekap" onclick="switchNav('rekap')">
           <div class="nav-icon-box"><i class="fa-solid fa-chart-pie"></i></div>
-          <span>Rekap Mingguan</span>
+          <span>Presensi &amp; Produksi</span>
         </a>
       </li>
       <li>
-        <a class="nav-item" onclick="switchNav('criteria')">
+        <a class="nav-item" data-nav="criteria" onclick="switchNav('criteria')">
           <div class="nav-icon-box"><i class="fa-solid fa-sliders"></i></div>
-          <span>Kriteria Penilaian</span>
+          <span>Kriteria &amp; Bobot</span>
+          <span class="nav-badge-count" id="navCritCount">5</span>
         </a>
       </li>
       <li>
-        <a class="nav-item" onclick="switchNav('ranking')">
+        <a class="nav-item" data-nav="ranking" onclick="switchNav('ranking')">
           <div class="nav-icon-box" style="color: #f59e0b;"><i class="fa-solid fa-award"></i></div>
-          <span>Peringkat Akhir</span>
+          <span>Kalkulasi &amp; Peringkat</span>
         </a>
       </li>
     </ul>
 
-    <!-- Sidebar Footer -->
     <div class="sidebar-footer">
       <div class="user-card">
         <div class="user-avatar">
@@ -622,12 +852,17 @@
         <div class="user-info">
           <div class="user-role-tag">
             <span class="role-dot"></span>
-            ADMIN UTAMA
+            <span id="sidebarUserName">ADMIN UTAMA</span>
           </div>
+          <div class="user-sub-tag" id="sidebarUserSub">Live Interactive Demo</div>
         </div>
         <div class="footer-actions">
-          <button class="icon-btn" title="Mode"><i class="fa-solid fa-moon"></i></button>
-          <button class="icon-btn" title="Logout" onclick="alert('Demo Mode - Administrator Aktif')"><i class="fa-solid fa-power-off"></i></button>
+          <button class="icon-btn" id="themeToggleBtn" title="Ganti Tema (Gelap/Terang)" onclick="toggleTheme()">
+            <i class="fa-solid fa-sun" id="themeIcon"></i>
+          </button>
+          <button class="icon-btn" title="Sesi &amp; Reset Demo" onclick="openModal('sessionModal')">
+            <i class="fa-solid fa-power-off"></i>
+          </button>
         </div>
       </div>
     </div>
@@ -635,124 +870,172 @@
 
   <!-- CONTENT MAIN -->
   <main class="content-main">
-
-    <!-- ====================================================================
-         PAGE 1: BERANDA UTAMA (PERSIS SEPERTI SCREENSHOT USER)
-         ==================================================================== -->
-    <div id="page-dashboard" class="tab-view active-tab">
-      
-      <!-- Top Title Header -->
-      <div class="header-section">
-        <div class="dashboard-logo-ring">
+    <div class="mobile-topbar">
+      <div class="d-flex align-items-center gap-2">
+        <div class="brand-logo-ring" style="width:36px;height:36px;margin:0;">
           <img src="assets/img/logo_ry.png" alt="RY" onerror="this.src='https://avatars.githubusercontent.com/u/187979644?v=4'">
         </div>
-        <div>
-          <h1 class="page-title">Beranda Utama</h1>
-          <p class="page-desc">Ringkasan data kehadiran, produksi, dan kinerja seluruh karyawan.</p>
+        <span class="fw-bold">REEGIOELLA HUB</span>
+      </div>
+      <button class="btn btn-sm btn-outline-primary" onclick="document.getElementById('appSidebar').classList.toggle('mobile-open')">
+        <i class="fa-solid fa-bars"></i> Menu
+      </button>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 1: BERANDA UTAMA
+         ==================================================================== -->
+    <div id="page-dashboard" class="tab-view active-tab">
+      <div class="header-section">
+        <div class="header-left">
+          <div class="dashboard-logo-ring">
+            <img src="assets/img/logo_ry.png" alt="RY" onerror="this.src='https://avatars.githubusercontent.com/u/187979644?v=4'">
+          </div>
+          <div>
+            <h1 class="page-title">Beranda Utama</h1>
+            <p class="page-desc">Ringkasan data kehadiran, produksi, dan kinerja seluruh karyawan Reegiolla The Shoes.</p>
+          </div>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-sm btn-outline-secondary" onclick="resetDemoData()" title="Kembalikan data contoh awal">
+            <i class="fa-solid fa-rotate-left me-1"></i> Reset Data Demo
+          </button>
         </div>
       </div>
 
-      <!-- Bento Grid (3 Top Metric Cards) -->
       <div class="bento-grid">
-        <!-- Card 1: Total Karyawan -->
         <div class="span-4">
           <div class="metric-card border-green">
             <div class="metric-label"><i class="fa-solid fa-users"></i> TOTAL KARYAWAN</div>
-            <div class="metric-val" id="valTotalEmp">12</div>
+            <div class="metric-val" id="dashTotalEmp">12</div>
             <div class="metric-sub">
-              <span class="role-dot"></span> 0 HADIR HARI INI
+              <span class="role-dot"></span> <span id="dashPresentToday">0 HADIR HARI INI</span>
             </div>
           </div>
         </div>
 
-        <!-- Card 2: Persentase Kehadiran -->
         <div class="span-4">
           <div class="metric-card border-blue">
             <div class="metric-label"><i class="fa-solid fa-fingerprint"></i> PERSENTASE KEHADIRAN</div>
-            <div class="metric-val blue">0.0%</div>
-            <div class="progress" style="height: 5px; background: rgba(255,255,255,0.06); border-radius: 999px;">
-              <div class="progress-bar bg-primary" style="width: 0%;"></div>
+            <div class="metric-val blue" id="dashAttendancePct">0.0%</div>
+            <div class="progress" style="height: 6px; background: rgba(148,163,184,0.16); border-radius: 999px;">
+              <div class="progress-bar bg-primary" id="dashAttendanceBar" style="width: 0%; transition: width 0.3s ease;"></div>
             </div>
           </div>
         </div>
 
-        <!-- Card 3: Total Produksi -->
         <div class="span-4">
           <div class="metric-card border-purple">
             <div class="metric-label"><i class="fa-solid fa-gears"></i> TOTAL PRODUKSI</div>
-            <div class="metric-val purple">0</div>
-            <div class="metric-sub">Target Periode Berjalan</div>
+            <div class="metric-val purple" id="dashTotalProd">0</div>
+            <div class="metric-sub" id="dashProdSub">Unit Sepatu Periode Berjalan</div>
           </div>
         </div>
 
-        <!-- Row 2 Left: Grafik Performa Rata-rata Karyawan -->
         <div class="span-8">
           <div class="glass-card" style="height: 100%;">
             <div class="card-header-bar">
-              <h5><i class="fa-solid fa-chart-line text-primary"></i> Grafik Performa Rata-rata Karyawan</h5>
+              <h5><i class="fa-solid fa-chart-line text-primary"></i> Grafik Skor Preferensi SAW Karyawan</h5>
+              <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-25">Real-Time SAW</span>
             </div>
-            <div style="height: 240px; position: relative;">
+            <div style="height: 255px; position: relative;">
               <canvas id="performanceChart"></canvas>
             </div>
           </div>
         </div>
 
-        <!-- Row 2 Right: Action Buttons & Indeks Kinerja Card -->
         <div class="span-4 d-flex flex-column gap-3">
           <button class="btn-action-green" onclick="openAHPModal()">
-            <i class="fa-solid fa-scale-balanced"></i> Perhitungan AHP
+            <i class="fa-solid fa-scale-balanced"></i> Perhitungan Bobot AHP
           </button>
 
           <button class="btn-action-blue" onclick="switchNav('ranking')">
-            <i class="fa-solid fa-calculator"></i> Hitung Peringkat Karyawan
+            <i class="fa-solid fa-calculator"></i> Hitung Peringkat SAW
           </button>
 
           <button class="btn-action-dark" onclick="switchNav('rekap')">
-            <i class="fa-solid fa-industry"></i> Log Produksi
+            <i class="fa-solid fa-industry"></i> Input Presensi &amp; Produksi
           </button>
 
           <div class="perf-avg-card flex-grow-1">
-            <div class="perf-avg-label">RATA-RATA NILAI KESELURUHAN</div>
-            <div class="perf-avg-val">11.50</div>
-            <div class="perf-avg-badge">Indeks Kinerja</div>
+            <div class="perf-avg-label">RATA-RATA SKOR PREFERENSI (V)</div>
+            <div class="perf-avg-val" id="dashAvgScore">0.0000</div>
+            <div class="perf-avg-badge" id="dashTopWinnerBadge">Top: -</div>
+          </div>
+        </div>
+
+        <!-- Top 3 Quick Leaderboard on Dashboard -->
+        <div class="span-12">
+          <div class="glass-card">
+            <div class="card-header-bar">
+              <h5><i class="fa-solid fa-trophy text-warning"></i> Ringkasan 3 Karyawan Terbaik &amp; Peringatan SOP</h5>
+              <button class="btn btn-sm btn-outline-primary fw-semibold" onclick="switchNav('ranking')">
+                Lihat Semua Peringkat &amp; Matriks SAW &rarr;
+              </button>
+            </div>
+            <div class="row g-3" id="dashTopThreeRow"></div>
           </div>
         </div>
       </div>
-
     </div>
 
     <!-- ====================================================================
-         PAGE 2: PENILAIAN KARYAWAN (INPUT NILAI)
+         PAGE 2: PENILAIAN KARYAWAN (EDITABLE MATRIX + MASS SAVE + SYNC)
          ==================================================================== -->
     <div id="page-scores" class="tab-view">
       <div class="header-section">
         <div>
           <h1 class="page-title">Penilaian Karyawan</h1>
-          <p class="page-desc">Matriks skor penilaian berkala berdasarkan 5 kriteria SOP Reegiolla The Shoes.</p>
+          <p class="page-desc">Edit nilai setiap karyawan per kriteria secara langsung atau sinkronkan dari data presensi &amp; produksi.</p>
         </div>
-      </div>
-
-      <div class="glass-card">
-        <div class="card-header-bar">
-          <h5><i class="fa-solid fa-clipboard-check text-primary"></i> Matriks Nilai Mentah Alternatif (1 - 100)</h5>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-sm btn-outline-info fw-semibold" onclick="syncAttendanceAndProductionToScores()">
+            <i class="fa-solid fa-rotate me-1"></i> Sinkronkan Presensi &amp; Produksi ke Skor
+          </button>
+          <button class="btn btn-sm btn-success fw-bold" onclick="saveInlineScores()">
+            <i class="fa-solid fa-floppy-disk me-1"></i> Simpan Semua Skor
+          </button>
           <button class="btn btn-sm btn-primary fw-bold" onclick="switchNav('ranking')">
             Hitung Peringkat SAW &rarr;
           </button>
         </div>
+      </div>
+
+      <div class="glass-card mb-4">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-pen-to-square text-primary"></i> Input Cepat Skor Individu</h5>
+        </div>
+        <form class="row g-3 align-items-end" onsubmit="submitSingleScore(event)">
+          <div class="col-md-4">
+            <label class="form-label small fw-bold text-muted">PILIH KARYAWAN</label>
+            <select id="singleScoreEmp" class="form-select form-select-theme" required></select>
+          </div>
+          <div class="col-md-4">
+            <label class="form-label small fw-bold text-muted">PILIH KRITERIA</label>
+            <select id="singleScoreCrit" class="form-select form-select-theme" required></select>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label small fw-bold text-muted">NILAI (0 - 100)</label>
+            <input type="number" id="singleScoreVal" class="form-control form-control-theme" min="0" max="100" step="0.01" required placeholder="85">
+          </div>
+          <div class="col-md-2">
+            <button type="submit" class="btn btn-primary w-100 fw-bold">
+              <i class="fa-solid fa-check me-1"></i> Update Skor
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-clipboard-check text-primary"></i> Matriks Nilai Mentah Alternatif (Editable)</h5>
+          <div class="d-flex gap-2 align-items-center">
+            <input type="text" id="scoreSearchInput" class="form-control form-control-theme" style="width: 220px;" placeholder="Cari nama / NIK..." oninput="renderScores()">
+          </div>
+        </div>
         <div class="table-responsive">
           <table class="table-dark-custom" id="scoresTable">
-            <thead>
-              <tr>
-                <th>NIK</th>
-                <th>Nama Karyawan</th>
-                <th>Divisi</th>
-                <th class="text-center">Presensi (10%)</th>
-                <th class="text-center">Produktivitas (30%)</th>
-                <th class="text-center">Disiplin (20%)</th>
-                <th class="text-center">Kerja Sama (15%)</th>
-                <th class="text-center">Kualitas Kerja (25%)</th>
-              </tr>
-            </thead>
+            <thead id="scoresHead"></thead>
             <tbody id="scoresBody"></tbody>
           </table>
         </div>
@@ -760,22 +1043,49 @@
     </div>
 
     <!-- ====================================================================
-         PAGE 3: DATA KARYAWAN
+         PAGE 3: DATA KARYAWAN (FULL CRUD)
          ==================================================================== -->
     <div id="page-employees" class="tab-view">
       <div class="header-section">
         <div>
           <h1 class="page-title">Data Karyawan</h1>
-          <p class="page-desc">Daftar seluruh 12 personel aktif di Reegiolla The Shoes.</p>
+          <p class="page-desc">Kelola basis data personel Reegiolla The Shoes (Tambah, Ubah, Hapus, dan Filter).</p>
+        </div>
+        <button class="btn btn-primary fw-bold shadow-sm" onclick="openEmployeeModal()">
+          <i class="fa-solid fa-user-plus me-2"></i> Tambah Karyawan
+        </button>
+      </div>
+
+      <div class="row g-3 mb-4">
+        <div class="col-md-4">
+          <div class="metric-card border-blue" style="min-height:105px;">
+            <div class="metric-label">TOTAL PERSONEL</div>
+            <div class="metric-val blue" id="empStatTotal">12</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="metric-card border-purple" style="min-height:105px;">
+            <div class="metric-label">TOTAL DIVISI</div>
+            <div class="metric-val purple" id="empStatDiv">4</div>
+          </div>
+        </div>
+        <div class="col-md-4">
+          <div class="metric-card border-green" style="min-height:105px;">
+            <div class="metric-label">PERSONEL AKTIF</div>
+            <div class="metric-val green" id="empStatActive">100%</div>
+          </div>
         </div>
       </div>
 
       <div class="glass-card">
         <div class="card-header-bar">
-          <h5><i class="fa-solid fa-users text-primary"></i> Personel Reegiolla The Shoes</h5>
-          <span class="badge bg-primary bg-opacity-20 text-primary border border-primary border-opacity-30 px-3 py-2">
-            12 Personel Terdaftar
-          </span>
+          <h5><i class="fa-solid fa-users text-primary"></i> Daftar Personel Terdaftar</h5>
+          <div class="d-flex gap-2 flex-wrap">
+            <input type="text" id="empSearchInput" class="form-control form-control-theme" style="width: 210px;" placeholder="Cari nama / NIK..." oninput="renderEmployees()">
+            <select id="empDeptFilter" class="form-select form-select-theme" style="width: 170px;" onchange="renderEmployees()">
+              <option value="">Semua Divisi</option>
+            </select>
+          </div>
         </div>
         <div class="table-responsive">
           <table class="table-dark-custom">
@@ -787,6 +1097,7 @@
                 <th>Jabatan</th>
                 <th>Departemen / Divisi</th>
                 <th class="text-center">Status</th>
+                <th class="text-center">Aksi</th>
               </tr>
             </thead>
             <tbody id="empTableBody"></tbody>
@@ -796,233 +1107,322 @@
     </div>
 
     <!-- ====================================================================
-         PAGE 4: SOP PEMBERHENTIAN
+         PAGE 4: SOP PEMBERHENTIAN (FULL CRUD + EARLY WARNING SAW)
          ==================================================================== -->
     <div id="page-sop" class="tab-view">
       <div class="header-section">
         <div>
-          <h1 class="page-title">SOP Pemberhentian Karyawan</h1>
-          <p class="page-desc">Prosedur evaluasi disiplin, peringatan SP, dan catatan penegakan SOP internal.</p>
+          <h1 class="page-title">SOP Pemberhentian &amp; Kedisiplinan</h1>
+          <p class="page-desc">Prosedur evaluasi disiplin, surat peringatan (SP), dan rekomendasi otomatis berbasis skor SAW.</p>
         </div>
+        <button class="btn btn-danger fw-bold shadow-sm" onclick="openSopModal()">
+          <i class="fa-solid fa-plus me-2"></i> Tambah Catatan SOP
+        </button>
+      </div>
+
+      <div class="glass-card mb-4" id="sopWarningBox" style="display:none; border-left: 4px solid var(--warning);">
+        <div class="card-header-bar">
+          <h5><i class="fa-solid fa-triangle-exclamation text-warning"></i> Rekomendasi Evaluasi Otomatis (Skor SAW &lt; 0.78)</h5>
+        </div>
+        <div id="sopAutoList" class="d-flex flex-wrap gap-2"></div>
       </div>
 
       <div class="glass-card">
         <div class="card-header-bar">
-          <h5><i class="fa-solid fa-triangle-exclamation text-danger"></i> Catatan Penegakan Kedisiplinan &amp; Evaluasi</h5>
+          <h5><i class="fa-solid fa-file-shield text-danger"></i> Log Penegakan Kedisiplinan &amp; Evaluasi</h5>
+          <select id="sopStatusFilter" class="form-select form-select-theme" style="width: 190px;" onchange="renderSOP()">
+            <option value="">Semua Status</option>
+            <option value="Under Review">Under Review</option>
+            <option value="SP1 Issued">SP1 Issued</option>
+            <option value="SP2 Issued">SP2 Issued</option>
+            <option value="Executed">Executed</option>
+            <option value="Cleared">Cleared</option>
+          </select>
         </div>
         <div class="table-responsive">
           <table class="table-dark-custom">
             <thead>
               <tr>
                 <th>ID</th>
+                <th>Tanggal</th>
                 <th>Karyawan</th>
                 <th>Jenis Tindakan</th>
                 <th>Alasan / Pelanggaran</th>
                 <th>Status SOP</th>
+                <th class="text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody>
-              <tr>
-                <td>#1</td>
-                <td class="fw-bold">S</td>
-                <td><span class="badge bg-danger bg-opacity-20 text-danger border border-danger">Layoff / Pengakhiran</span></td>
-                <td>Evaluasi hasil kinerja fatal (&lt; 70). Kegagalan berulang di luar batas toleransi perusahaan.</td>
-                <td><span class="badge bg-secondary">Executed</span></td>
-              </tr>
-              <tr>
-                <td>#2</td>
-                <td class="fw-bold">Udi Sepudin</td>
-                <td><span class="badge bg-warning bg-opacity-20 text-warning border border-warning">Disipliner</span></td>
-                <td>Kinerja mingguan di bawah target minimum (80). Masa pembinaan khusus catatan SP-1.</td>
-                <td><span class="badge bg-warning text-dark">SP1 Issued</span></td>
-              </tr>
-              <tr>
-                <td>#3</td>
-                <td class="fw-bold">Wati</td>
-                <td><span class="badge bg-info bg-opacity-20 text-info border border-info">Evaluasi Mutu</span></td>
-                <td>Tingkat reject melebihi ambang batas toleransi departemen finishing.</td>
-                <td><span class="badge bg-info text-dark">Under Review</span></td>
-              </tr>
-            </tbody>
+            <tbody id="sopTableBody"></tbody>
           </table>
         </div>
       </div>
     </div>
 
     <!-- ====================================================================
-         PAGE 5: REKAP MINGGUAN
+         PAGE 5: PRESENSI HARIAN, LOG PRODUKSI & REKAP MINGGUAN
          ==================================================================== -->
     <div id="page-rekap" class="tab-view">
       <div class="header-section">
         <div>
-          <h1 class="page-title">Rekap Mingguan &amp; Log Produksi</h1>
-          <p class="page-desc">Monitoring akumulasi presensi dan output produksi berkala.</p>
+          <h1 class="page-title">Presensi, Produksi &amp; Rekap Mingguan</h1>
+          <p class="page-desc">Catat kehadiran harian dan output pasang sepatu karyawan. Data otomatis memperbarui Beranda &amp; skor SAW.</p>
         </div>
+        <button class="btn btn-sm btn-outline-success fw-bold" onclick="exportProductionCSV()">
+          <i class="fa-solid fa-file-csv me-1"></i> Export Rekap CSV
+        </button>
       </div>
 
-      <div class="glass-card">
-        <div class="card-header-bar">
-          <h5><i class="fa-solid fa-chart-pie text-info"></i> Rekapitulasi Performa Mingguan</h5>
+      <div class="bento-grid">
+        <div class="span-6">
+          <div class="glass-card h-100">
+            <div class="card-header-bar">
+              <h5><i class="fa-solid fa-fingerprint text-primary"></i> Input Presensi Harian</h5>
+              <input type="date" id="attDateInput" class="form-control form-control-theme" style="width: 160px;" onchange="renderDailyOpsForms()">
+            </div>
+            <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+              <table class="table-dark-custom">
+                <thead>
+                  <tr>
+                    <th>Karyawan</th>
+                    <th>Status Kehadiran</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyAttBody"></tbody>
+              </table>
+            </div>
+            <div class="mt-3 d-flex justify-content-end gap-2">
+              <button class="btn btn-sm btn-outline-primary" onclick="markAllPresent()">Tandai Semua Hadir</button>
+              <button class="btn btn-sm btn-primary fw-bold" onclick="saveDailyAttendance()">
+                <i class="fa-solid fa-save me-1"></i> Simpan Presensi
+              </button>
+            </div>
+          </div>
         </div>
-        <p class="text-muted small">Data tersinkronisasi otomatis dengan mesin penilaian kualitatif AHP-SAW.</p>
-        <div class="table-responsive">
-          <table class="table-dark-custom">
-            <thead>
-              <tr>
-                <th>Minggu</th>
-                <th>Total Hadir</th>
-                <th>Total Terlambat</th>
-                <th>Total Alpa</th>
-                <th>Efisiensi Rata-rata</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="fw-bold text-primary">Minggu 1</td>
-                <td>95.2%</td>
-                <td>3.1%</td>
-                <td>1.7%</td>
-                <td><span class="badge bg-success bg-opacity-20 text-success">Optimal</span></td>
-              </tr>
-              <tr>
-                <td class="fw-bold text-primary">Minggu 2</td>
-                <td>92.8%</td>
-                <td>4.5%</td>
-                <td>2.7%</td>
-                <td><span class="badge bg-success bg-opacity-20 text-success">Baik</span></td>
-              </tr>
-              <tr>
-                <td class="fw-bold text-primary">Minggu 3</td>
-                <td>94.0%</td>
-                <td>3.8%</td>
-                <td>2.2%</td>
-                <td><span class="badge bg-success bg-opacity-20 text-success">Optimal</span></td>
-              </tr>
-            </tbody>
-          </table>
+
+        <div class="span-6">
+          <div class="glass-card h-100">
+            <div class="card-header-bar">
+              <h5><i class="fa-solid fa-industry text-purple"></i> Input Capaian Produksi</h5>
+              <input type="date" id="prodDateInput" class="form-control form-control-theme" style="width: 160px;" onchange="renderDailyOpsForms()">
+            </div>
+            <div class="table-responsive" style="max-height: 360px; overflow-y: auto;">
+              <table class="table-dark-custom">
+                <thead>
+                  <tr>
+                    <th>Karyawan</th>
+                    <th class="text-center">Output (Pasang)</th>
+                    <th class="text-center">Reject</th>
+                  </tr>
+                </thead>
+                <tbody id="dailyProdBody"></tbody>
+              </table>
+            </div>
+            <div class="mt-3 d-flex justify-content-end">
+              <button class="btn btn-sm btn-success fw-bold" onclick="saveDailyProduction()">
+                <i class="fa-solid fa-save me-1"></i> Simpan Produksi &amp; Sinkronkan SAW
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="span-12">
+          <div class="glass-card">
+            <div class="card-header-bar">
+              <h5><i class="fa-solid fa-chart-pie text-info"></i> Rekapitulasi Performa Mingguan &amp; Agregat Karyawan</h5>
+            </div>
+            <div class="table-responsive">
+              <table class="table-dark-custom">
+                <thead>
+                  <tr>
+                    <th>NIK</th>
+                    <th>Nama Karyawan</th>
+                    <th class="text-center">Total Hadir</th>
+                    <th class="text-center">Terlambat</th>
+                    <th class="text-center">Izin / Alpa</th>
+                    <th class="text-center">Skor Presensi (%)</th>
+                    <th class="text-center">Total Produksi (Pasang)</th>
+                    <th class="text-center">Total Reject</th>
+                  </tr>
+                </thead>
+                <tbody id="rekapTableBody"></tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
     <!-- ====================================================================
-         PAGE 6: KRITERIA PENILAIAN
+         PAGE 6: KRITERIA & BOBOT PENILAIAN (FULL CRUD + BENEFIT/COST)
          ==================================================================== -->
     <div id="page-criteria" class="tab-view">
       <div class="header-section">
         <div>
-          <h1 class="page-title">Kriteria Penilaian</h1>
-          <p class="page-desc">Pengaturan bobot dan tipe kriteria untuk perhitungan nilai karyawan (TERKUNCI).</p>
+          <h1 class="page-title">Kriteria &amp; Bobot Penilaian</h1>
+          <p class="page-desc">Kelola kriteria penilaian, ubah bobot secara manual atau melalui Matriks Perbandingan Berpasangan AHP.</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-success fw-bold" onclick="openAHPModal()">
+            <i class="fa-solid fa-scale-balanced me-1"></i> Hitung Bobot via AHP
+          </button>
+          <button class="btn btn-primary fw-bold" onclick="openCriteriaModal()">
+            <i class="fa-solid fa-plus me-1"></i> Tambah Kriteria
+          </button>
         </div>
       </div>
 
       <div class="row g-3 mb-4">
-        <div class="col-4">
-          <div class="glass-card p-3 border-start border-4 border-primary">
-            <div class="metric-label mb-1">TOTAL AKUMULASI BOBOT</div>
-            <div class="fs-3 fw-bold text-success">100%</div>
+        <div class="col-md-4">
+          <div class="metric-card border-blue" style="min-height:110px;">
+            <div class="metric-label">TOTAL AKUMULASI BOBOT</div>
+            <div class="d-flex align-items-center justify-content-between">
+              <div class="metric-val" id="critTotalWeight">100%</div>
+              <button class="btn btn-sm btn-outline-warning" id="btnNormalizeWeights" style="display:none;" onclick="normalizeCriteriaWeights()">
+                Normalisasi 100%
+              </button>
+            </div>
           </div>
         </div>
-        <div class="col-4">
-          <div class="glass-card p-3 border-start border-4 border-success">
-            <div class="metric-label mb-1">TIPE BENEFIT (MENGUNTUNGKAN)</div>
-            <div class="fs-3 fw-bold text-success">5</div>
+        <div class="col-md-4">
+          <div class="metric-card border-green" style="min-height:110px;">
+            <div class="metric-label">TIPE BENEFIT (MAKSIMAL LEBIH BAIK)</div>
+            <div class="metric-val green" id="critBenefitCount">5</div>
           </div>
         </div>
-        <div class="col-4">
-          <div class="glass-card p-3 border-start border-4 border-danger">
-            <div class="metric-label mb-1">TIPE COST (MERUGIKAN)</div>
-            <div class="fs-3 fw-bold text-danger">0</div>
+        <div class="col-md-4">
+          <div class="metric-card border-amber" style="min-height:110px;">
+            <div class="metric-label">TIPE COST (MINIMAL LEBIH BAIK)</div>
+            <div class="metric-val" style="color: var(--warning);" id="critCostCount">0</div>
           </div>
         </div>
       </div>
 
       <div class="glass-card">
         <div class="card-header-bar">
-          <h5><i class="fa-solid fa-sliders text-primary"></i> 5 Kriteria Penilaian Reegiolla The Shoes</h5>
-        </div>
-        <table class="table-dark-custom">
-          <thead>
-            <tr>
-              <th>ID</th>
-              <th>Nama Kriteria</th>
-              <th class="text-center">Bobot Relatif (%)</th>
-              <th>Sifat Kriteria</th>
-              <th>Keterangan Integrasi</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td>C1</td>
-              <td class="fw-bold">Presensi</td>
-              <td class="text-center text-primary fw-bold">10%</td>
-              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
-              <td>Tingkat kehadiran harian SOP</td>
-            </tr>
-            <tr>
-              <td>C2</td>
-              <td class="fw-bold">Produktivitas</td>
-              <td class="text-center text-primary fw-bold">30%</td>
-              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
-              <td>Pencapaian kuota pasang sepatu harian</td>
-            </tr>
-            <tr>
-              <td>C3</td>
-              <td class="fw-bold">Disiplin</td>
-              <td class="text-center text-primary fw-bold">20%</td>
-              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
-              <td>Kepatuhan jadwal shift kerja</td>
-            </tr>
-            <tr>
-              <td>C4</td>
-              <td class="fw-bold">Kerja Sama</td>
-              <td class="text-center text-primary fw-bold">15%</td>
-              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
-              <td>Koordinasi antar lini produksi</td>
-            </tr>
-            <tr>
-              <td>C5</td>
-              <td class="fw-bold">Kualitas Kerja</td>
-              <td class="text-center text-primary fw-bold">25%</td>
-              <td><span class="badge bg-success bg-opacity-20 text-success">BENEFIT</span></td>
-              <td>Zero reject &amp; ketelitian jahitan sol</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-    </div>
-
-    <!-- ====================================================================
-         PAGE 7: PERINGKAT AKHIR (LEADERBOARD)
-         ==================================================================== -->
-    <div id="page-ranking" class="tab-view">
-      <div class="header-section">
-        <div>
-          <h1 class="page-title">Peringkat Akhir Karyawan</h1>
-          <p class="page-desc">Hasil perhitungan nilai akhir untuk menentukan peringkat karyawan terbaik berdasarkan SAW.</p>
-        </div>
-      </div>
-
-      <div class="glass-card">
-        <div class="card-header-bar">
-          <h5><i class="fa-solid fa-trophy text-warning"></i> Papan Peringkat Kinerja Reegiolla</h5>
-          <button class="btn btn-sm btn-outline-light" onclick="window.print()">
-            <i class="fa-solid fa-print me-1"></i> Cetak Laporan
-          </button>
+          <h5><i class="fa-solid fa-sliders text-primary"></i> Daftar Kriteria Penilaian Aktif</h5>
         </div>
         <div class="table-responsive">
           <table class="table-dark-custom">
             <thead>
               <tr>
-                <th>Peringkat</th>
-                <th>NIK</th>
-                <th>Nama Karyawan</th>
-                <th>Departemen</th>
-                <th class="text-center">Skor Akhir ($V_i$)</th>
-                <th class="text-center">Status Keputusan</th>
+                <th>Kode</th>
+                <th>Nama Kriteria</th>
+                <th class="text-center">Bobot (%)</th>
+                <th class="text-center">Bobot Desimal</th>
+                <th>Sifat Kriteria</th>
+                <th>Keterangan Integrasi</th>
+                <th class="text-center">Aksi</th>
               </tr>
             </thead>
-            <tbody id="rankingBody"></tbody>
+            <tbody id="criteriaTableBody"></tbody>
           </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ====================================================================
+         PAGE 7: KALKULASI SAW & PERINGKAT AKHIR
+         ==================================================================== -->
+    <div id="page-ranking" class="tab-view">
+      <div class="header-section">
+        <div>
+          <h1 class="page-title">Kalkulasi SAW &amp; Peringkat Akhir</h1>
+          <p class="page-desc">Transparansi perhitungan Simple Additive Weighting dari matriks keputusan (X), normalisasi (R), hingga ranking akhir (V).</p>
+        </div>
+        <div class="d-flex gap-2 flex-wrap">
+          <button class="btn btn-sm btn-outline-success fw-bold" onclick="exportRankingCSV()">
+            <i class="fa-solid fa-file-excel me-1"></i> Export CSV
+          </button>
+          <button class="btn btn-sm btn-primary fw-bold" onclick="openReportModal()">
+            <i class="fa-solid fa-print me-1"></i> Cetak Laporan Resmi
+          </button>
+        </div>
+      </div>
+
+      <div class="mb-4 d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div class="subtab-bar">
+          <button class="subtab-btn active" id="btnSubRank" onclick="switchRankingSubtab('leaderboard')">
+            <i class="fa-solid fa-trophy me-1"></i> Papan Peringkat Akhir
+          </button>
+          <button class="subtab-btn" id="btnSubSteps" onclick="switchRankingSubtab('steps')">
+            <i class="fa-solid fa-calculator me-1"></i> Langkah Matriks SAW (X &rarr; R &rarr; V)
+          </button>
+        </div>
+        <div class="small text-muted" id="rankingWeightNote"></div>
+      </div>
+
+      <!-- Subtab 1: Leaderboard -->
+      <div id="subtab-leaderboard">
+        <div class="bento-grid">
+          <div class="span-8">
+            <div class="glass-card">
+              <div class="card-header-bar">
+                <h5><i class="fa-solid fa-trophy text-warning"></i> Papan Peringkat Kinerja Karyawan</h5>
+              </div>
+              <div class="table-responsive">
+                <table class="table-dark-custom">
+                  <thead>
+                    <tr>
+                      <th>Peringkat</th>
+                      <th>NIK</th>
+                      <th>Nama Karyawan</th>
+                      <th>Divisi</th>
+                      <th class="text-center">Skor Akhir (V<sub>i</sub>)</th>
+                      <th class="text-center">Status Keputusan</th>
+                    </tr>
+                  </thead>
+                  <tbody id="rankingBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="span-4">
+            <div class="glass-card text-center" style="border: 1px solid rgba(59,130,246,0.35); background: linear-gradient(160deg, rgba(37,99,235,0.18), rgba(17,24,39,0.9));">
+              <div class="text-uppercase small fw-bold text-primary mb-2">Karyawan Terbaik Periode Ini</div>
+              <div class="my-3">
+                <i class="fa-solid fa-award fa-4x text-warning"></i>
+              </div>
+              <h3 class="fw-bold mb-1" id="winnerName">-</h3>
+              <p class="text-muted small mb-3" id="winnerDept">-</p>
+              <div class="display-5 fw-bold text-success mb-1 font-monospace" id="winnerScore">0.0000</div>
+              <div class="small text-muted mb-3">Nilai Preferensi Tertinggi (V<sub>max</sub>)</div>
+              <button class="btn btn-sm btn-outline-light w-100" onclick="openReportModal()">
+                <i class="fa-solid fa-file-lines me-1"></i> Buka Format Cetak Laporan
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Subtab 2: Step-by-Step SAW Matrices -->
+      <div id="subtab-steps" style="display:none;">
+        <div class="glass-card mb-4">
+          <div class="card-header-bar">
+            <h5><i class="fa-solid fa-table text-primary"></i> [1] Matriks Keputusan Awal (X) &amp; Nilai Ekstrem (Max/Min)</h5>
+          </div>
+          <div class="table-responsive">
+            <table class="table-dark-custom" id="sawMatrixXTable"></table>
+          </div>
+        </div>
+
+        <div class="glass-card mb-4">
+          <div class="card-header-bar">
+            <h5><i class="fa-solid fa-percent text-info"></i> [2] Matriks Ternormalisasi (R)</h5>
+            <span class="small text-muted">Benefit: r<sub>ij</sub> = x<sub>ij</sub> / max(x<sub>j</sub>) &bull; Cost: r<sub>ij</sub> = min(x<sub>j</sub>) / x<sub>ij</sub></span>
+          </div>
+          <div class="table-responsive">
+            <table class="table-dark-custom" id="sawMatrixRTable"></table>
+          </div>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-header-bar">
+            <h5><i class="fa-solid fa-equals text-success"></i> [3] Perhitungan Nilai Preferensi Akhir (V<sub>i</sub> = &Sigma; w<sub>j</sub> &middot; r<sub>ij</sub>)</h5>
+          </div>
+          <div class="table-responsive">
+            <table class="table-dark-custom" id="sawMatrixVTable"></table>
+          </div>
         </div>
       </div>
     </div>
@@ -1030,236 +1430,1617 @@
   </main>
 </div>
 
-<!-- MODAL SIMULASI AHP -->
-<div class="modal fade" id="ahpModal" tabindex="-1" style="display:none;" aria-hidden="true">
-  <div class="modal-dialog modal-lg modal-dialog-centered">
-    <div class="modal-content" style="background: #111827; border: 1px solid #1e293b; color: #fff;">
-      <div class="modal-header border-secondary">
-        <h5 class="modal-title fw-bold"><i class="fa-solid fa-scale-balanced text-success me-2"></i> Matriks Perbandingan Berpasangan AHP</h5>
-        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" onclick="closeAHPModal()"></button>
-      </div>
-      <div class="modal-body">
-        <p class="text-muted small">
-          Metode Analytic Hierarchy Process (AHP) digunakan untuk membobot 5 kriteria utama secara konsisten dengan rasio konsistensi ($CR < 0.1$).
-        </p>
-        <div class="table-responsive">
-          <table class="table table-dark table-bordered table-sm text-center">
-            <thead>
-              <tr class="table-secondary text-dark">
-                <th>Kriteria</th>
-                <th>Presensi</th>
-                <th>Produktivitas</th>
-                <th>Disiplin</th>
-                <th>Kerja Sama</th>
-                <th>Kualitas</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr><td class="fw-bold text-start">Presensi</td><td>1.00</td><td>0.33</td><td>0.50</td><td>0.67</td><td>0.40</td></tr>
-              <tr><td class="fw-bold text-start">Produktivitas</td><td>3.00</td><td>1.00</td><td>1.50</td><td>2.00</td><td>1.20</td></tr>
-              <tr><td class="fw-bold text-start">Disiplin</td><td>2.00</td><td>0.67</td><td>1.00</td><td>1.33</td><td>0.80</td></tr>
-              <tr><td class="fw-bold text-start">Kerja Sama</td><td>1.50</td><td>0.50</td><td>0.75</td><td>1.00</td><td>0.60</td></tr>
-              <tr><td class="fw-bold text-start">Kualitas</td><td>2.50</td><td>0.83</td><td>1.25</td><td>1.67</td><td>1.00</td></tr>
-            </tbody>
-          </table>
+<!-- ====================================================================
+     MODAL 1: KALKULATOR INTERAKTIF AHP (SAATY 1-9 + CONSISTENCY RATIO)
+     ==================================================================== -->
+<div class="custom-modal-backdrop" id="ahpModal">
+  <div class="custom-modal-box modal-xl-box">
+    <div class="custom-modal-header">
+      <h5 class="fw-bold m-0"><i class="fa-solid fa-scale-balanced text-success me-2"></i> Kalkulator Matriks Perbandingan Berpasangan AHP</h5>
+      <button type="button" class="btn-close btn-close-white" onclick="closeModal('ahpModal')"></button>
+    </div>
+    <div class="custom-modal-body">
+      <p class="text-muted small mb-3">
+        Ubah nilai perbandingan berpasangan skala Saaty (1–9 atau kebalikannya). Seluruh matriks normalisasi, <strong>Priority Vector (Bobot)</strong>, &lambda;<sub>max</sub>, CI, dan <strong>Consistency Ratio (CR)</strong> dihitung otomatis secara real-time.
+      </p>
+
+      <div class="row g-3 mb-3">
+        <div class="col-6 col-md-3">
+          <div class="metric-card border-blue p-3" style="min-height:auto;">
+            <div class="metric-label">&lambda;<sub>max</sub></div>
+            <div class="fs-4 fw-bold font-monospace" id="ahpLambdaMax">0.000</div>
+          </div>
         </div>
-        <div class="alert alert-success border-0 small mb-0">
-          <i class="fa-solid fa-check-circle me-1"></i> Nilai Eigen Maksimum ($\lambda_{max}$) = 5.02 &bull; <strong>CR = 0.005 (Sangat Konsisten)</strong>
+        <div class="col-6 col-md-3">
+          <div class="metric-card p-3" style="min-height:auto;">
+            <div class="metric-label">CONSISTENCY INDEX (CI)</div>
+            <div class="fs-4 fw-bold font-monospace" id="ahpCI">0.000</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="metric-card p-3" style="min-height:auto;">
+            <div class="metric-label">RANDOM INDEX (RI)</div>
+            <div class="fs-4 fw-bold font-monospace" id="ahpRI">1.12</div>
+          </div>
+        </div>
+        <div class="col-6 col-md-3">
+          <div class="metric-card p-3" id="ahpCRCard" style="min-height:auto;">
+            <div class="metric-label">CONSISTENCY RATIO (CR)</div>
+            <div class="fs-4 fw-bold font-monospace" id="ahpCR">0.000</div>
+          </div>
         </div>
       </div>
+
+      <div id="ahpStatusAlert" class="alert alert-success py-2 small fw-semibold mb-3"></div>
+
+      <div class="table-responsive mb-3">
+        <table class="table-dark-custom" id="ahpMatrixTable"></table>
+      </div>
+
+      <h6 class="fw-bold mb-2"><i class="fa-solid fa-chart-pie text-primary me-1"></i> Hasil Priority Vector (Bobot Kriteria AHP)</h6>
+      <div class="row g-2" id="ahpWeightsPreview"></div>
+    </div>
+    <div class="custom-modal-footer">
+      <button type="button" class="btn btn-outline-secondary" onclick="resetAHPMatrix()">Reset Matriks AHP</button>
+      <button type="button" class="btn btn-secondary" onclick="closeModal('ahpModal')">Tutup</button>
+      <button type="button" class="btn btn-success fw-bold" onclick="applyAHPWeights()">
+        <i class="fa-solid fa-check me-1"></i> Terapkan Bobot AHP ke SAW
+      </button>
     </div>
   </div>
 </div>
 
+<!-- ====================================================================
+     MODAL 2: TAMBAH / EDIT KARYAWAN
+     ==================================================================== -->
+<div class="custom-modal-backdrop" id="employeeModal">
+  <div class="custom-modal-box">
+    <div class="custom-modal-header">
+      <h5 class="fw-bold m-0" id="empModalTitle">Tambah Karyawan</h5>
+      <button type="button" class="btn-close btn-close-white" onclick="closeModal('employeeModal')"></button>
+    </div>
+    <form onsubmit="saveEmployeeForm(event)">
+      <div class="custom-modal-body">
+        <input type="hidden" id="empFormId">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">NIK / ID PERSONEL</label>
+          <input type="text" id="empFormNik" class="form-control form-control-theme" required placeholder="ID-013">
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">NAMA LENGKAP</label>
+          <input type="text" id="empFormName" class="form-control form-control-theme" required placeholder="Nama Lengkap Karyawan">
+        </div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted">JABATAN</label>
+            <input type="text" id="empFormPosition" class="form-control form-control-theme" required placeholder="Operator">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted">DEPARTEMEN / DIVISI</label>
+            <input type="text" id="empFormDept" class="form-control form-control-theme" required placeholder="Produksi">
+          </div>
+        </div>
+        <div class="mt-3">
+          <label class="form-label small fw-bold text-muted">STATUS KEAKTIFAN</label>
+          <select id="empFormStatus" class="form-select form-select-theme">
+            <option value="Aktif">Aktif</option>
+            <option value="Pembinaan">Pembinaan</option>
+            <option value="Nonaktif">Nonaktif</option>
+          </select>
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('employeeModal')">Batal</button>
+        <button type="submit" class="btn btn-primary fw-bold">Simpan Data</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====================================================================
+     MODAL 3: TAMBAH / EDIT KRITERIA
+     ==================================================================== -->
+<div class="custom-modal-backdrop" id="criteriaModal">
+  <div class="custom-modal-box">
+    <div class="custom-modal-header">
+      <h5 class="fw-bold m-0" id="critModalTitle">Tambah Kriteria</h5>
+      <button type="button" class="btn-close btn-close-white" onclick="closeModal('criteriaModal')"></button>
+    </div>
+    <form onsubmit="saveCriteriaForm(event)">
+      <div class="custom-modal-body">
+        <input type="hidden" id="critFormId">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">NAMA KRITERIA</label>
+          <input type="text" id="critFormName" class="form-control form-control-theme" required placeholder="Contoh: Kedisiplinan">
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted">BOBOT (%)</label>
+            <input type="number" id="critFormWeight" class="form-control form-control-theme" min="1" max="100" step="0.1" required placeholder="20">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted">SIFAT KRITERIA</label>
+            <select id="critFormType" class="form-select form-select-theme" required>
+              <option value="benefit">BENEFIT (Makin Tinggi Makin Baik)</option>
+              <option value="cost">COST (Makin Rendah Makin Baik)</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-0">
+          <label class="form-label small fw-bold text-muted">KETERANGAN INTEGRASI</label>
+          <input type="text" id="critFormDesc" class="form-control form-control-theme" placeholder="Deskripsi indikator penilaian SOP">
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('criteriaModal')">Batal</button>
+        <button type="submit" class="btn btn-primary fw-bold">Simpan Kriteria</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====================================================================
+     MODAL 4: TAMBAH / EDIT SOP PEMBERHENTIAN
+     ==================================================================== -->
+<div class="custom-modal-backdrop" id="sopModal">
+  <div class="custom-modal-box">
+    <div class="custom-modal-header">
+      <h5 class="fw-bold m-0" id="sopModalTitle">Tambah Catatan SOP</h5>
+      <button type="button" class="btn-close btn-close-white" onclick="closeModal('sopModal')"></button>
+    </div>
+    <form onsubmit="saveSopForm(event)">
+      <div class="custom-modal-body">
+        <input type="hidden" id="sopFormId">
+        <div class="mb-3">
+          <label class="form-label small fw-bold text-muted">KARYAWAN</label>
+          <select id="sopFormEmp" class="form-select form-select-theme" required></select>
+        </div>
+        <div class="row g-3 mb-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted">JENIS TINDAKAN</label>
+            <select id="sopFormAction" class="form-select form-select-theme" required>
+              <option value="Evaluasi Mutu">Evaluasi Mutu</option>
+              <option value="Disipliner">Disipliner</option>
+              <option value="Peringatan Keras">Peringatan Keras</option>
+              <option value="Layoff / Pengakhiran">Layoff / Pengakhiran</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-bold text-muted">STATUS SOP</label>
+            <select id="sopFormStatus" class="form-select form-select-theme" required>
+              <option value="Under Review">Under Review</option>
+              <option value="SP1 Issued">SP1 Issued</option>
+              <option value="SP2 Issued">SP2 Issued</option>
+              <option value="Executed">Executed</option>
+              <option value="Cleared">Cleared</option>
+            </select>
+          </div>
+        </div>
+        <div class="mb-0">
+          <label class="form-label small fw-bold text-muted">ALASAN / PELANGGARAN SOP</label>
+          <textarea id="sopFormReason" class="form-control form-control-theme" rows="3" required placeholder="Jelaskan temuan pelanggaran SOP atau evaluasi kinerja..."></textarea>
+        </div>
+      </div>
+      <div class="custom-modal-footer">
+        <button type="button" class="btn btn-secondary" onclick="closeModal('sopModal')">Batal</button>
+        <button type="submit" class="btn btn-danger fw-bold">Simpan Catatan SOP</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- ====================================================================
+     MODAL 5: CETAK LAPORAN RESMI (FORMAT REPORT.PHP)
+     ==================================================================== -->
+<div class="custom-modal-backdrop" id="reportModal">
+  <div class="custom-modal-box modal-lg-box">
+    <div class="custom-modal-header">
+      <h5 class="fw-bold m-0"><i class="fa-solid fa-file-lines text-primary me-2"></i> Pratinjau Laporan Resmi Evaluasi SAW</h5>
+      <button type="button" class="btn-close btn-close-white" onclick="closeModal('reportModal')"></button>
+    </div>
+    <div class="custom-modal-body">
+      <div class="official-report-sheet" id="printableReportArea"></div>
+    </div>
+    <div class="custom-modal-footer">
+      <button type="button" class="btn btn-secondary" onclick="closeModal('reportModal')">Tutup</button>
+      <button type="button" class="btn btn-primary fw-bold" onclick="window.print()">
+        <i class="fa-solid fa-print me-1"></i> Cetak / Simpan PDF
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ====================================================================
+     MODAL 6: SESI ADMIN & RESET DEMO
+     ==================================================================== -->
+<div class="custom-modal-backdrop" id="sessionModal">
+  <div class="custom-modal-box">
+    <div class="custom-modal-header">
+      <h5 class="fw-bold m-0"><i class="fa-solid fa-shield-halved text-primary me-2"></i> Pengaturan Sesi &amp; Demo</h5>
+      <button type="button" class="btn-close btn-close-white" onclick="closeModal('sessionModal')"></button>
+    </div>
+    <div class="custom-modal-body">
+      <div class="mb-3 p-3 rounded border" style="border-color: var(--border-color) !important;">
+        <div class="small text-muted fw-bold mb-1">STATUS PENYIMPANAN LOKAL</div>
+        <div class="small">Seluruh perubahan karyawan, kriteria, nilai, AHP, presensi, produksi, dan SOP tersimpan otomatis di browser Anda (<code>localStorage</code>).</div>
+      </div>
+      <form onsubmit="simulateLogin(event)" class="mb-3">
+        <div class="small fw-bold text-muted mb-2">SIMULASI GANTI AKUN / LOGIN ADMIN (DEFAULT: admin / admin123)</div>
+        <div class="row g-2">
+          <div class="col-5">
+            <input type="text" id="loginUser" class="form-control form-control-theme" value="admin" placeholder="Username" required>
+          </div>
+          <div class="col-5">
+            <input type="password" id="loginPass" class="form-control form-control-theme" value="admin123" placeholder="Password" required>
+          </div>
+          <div class="col-2">
+            <button type="submit" class="btn btn-primary w-100 fw-bold">Masuk</button>
+          </div>
+        </div>
+      </form>
+    </div>
+    <div class="custom-modal-footer justify-content-between">
+      <button type="button" class="btn btn-outline-danger" onclick="resetDemoData()">
+        <i class="fa-solid fa-rotate-left me-1"></i> Reset Semua Data Demo
+      </button>
+      <button type="button" class="btn btn-secondary" onclick="closeModal('sessionModal')">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast-container-custom" id="toastContainer"></div>
+
 <script>
-  // 12 EMPLOYEES DARI DATABASE ASLI REEGIOLLA
-  const employees = [
-    { id: 3, nik: "ID-001", name: "Putri Regina", position: "Operator", department: "Marketing" },
-    { id: 4, nik: "ID-002", name: "Udi Sepudin", position: "Operator", department: "Produksi" },
-    { id: 5, nik: "ID-003", name: "Pian Sopian", position: "Operator", department: "Produksi" },
-    { id: 6, nik: "ID-004", name: "Wawan S", position: "Operator", department: "Produksi" },
-    { id: 7, nik: "ID-005", name: "Dodi H", position: "Operator", department: "Produksi" },
-    { id: 8, nik: "ID-006", name: "Wati", position: "Operator", department: "Finishing" },
-    { id: 9, nik: "ID-007", name: "M.Umo", position: "Operator", department: "Produksi" },
-    { id: 10, nik: "ID-008", name: "Aca Suryandi", position: "Operator", department: "Produksi" },
-    { id: 11, nik: "ID-009", name: "Aneu R", position: "Operator", department: "Marketing" },
-    { id: 12, nik: "ID-010", name: "Irvan E", position: "Operator", department: "Packing" },
-    { id: 18, nik: "ID-011", name: "Adli Zain Pribadi", position: "Operator", department: "Digital Marketing" },
-    { id: 19, nik: "ID-012", name: "S", position: "Operator", department: "Produksi" }
-  ];
+  const STORAGE_KEY = 'reegioella_dss_ahp_saw_v2';
+  const THEME_KEY = 'reegioella_theme_v2';
 
-  // Matriks Nilai Mentah
-  const rawScores = {
-    3: [90, 85, 90, 88, 92],
-    4: [100, 100, 100, 100, 100],
-    5: [85, 88, 90, 85, 90],
-    6: [80, 82, 85, 80, 85],
-    7: [82, 85, 88, 84, 88],
-    8: [88, 90, 92, 89, 94],
-    9: [80, 80, 82, 80, 82],
-    10: [84, 86, 85, 85, 88],
-    11: [92, 90, 94, 91, 95],
-    12: [85, 88, 86, 85, 88],
-    18: [95, 96, 98, 94, 98],
-    19: [65, 60, 68, 62, 65]
-  };
-
-  const weights = [0.10, 0.30, 0.20, 0.15, 0.25]; // Total = 1.0 (100%)
-
-  // Render Employee Table
-  function renderEmployees() {
-    const tbody = document.getElementById('empTableBody');
-    tbody.innerHTML = '';
-    employees.forEach((emp, i) => {
-      tbody.innerHTML += `
-        <tr>
-          <td>${i + 1}</td>
-          <td class="font-monospace text-primary fw-bold">${emp.nik}</td>
-          <td class="fw-bold">${emp.name}</td>
-          <td>${emp.position}</td>
-          <td><span class="badge bg-secondary bg-opacity-25 border border-secondary">${emp.department}</span></td>
-          <td class="text-center"><span class="badge bg-success bg-opacity-20 text-success border border-success">Aktif</span></td>
-        </tr>
-      `;
-    });
+  function getTodayStr() {
+    const d = new Date();
+    const y = d.getFullYear();
+    const m = String(d.getMonth() + 1).padStart(2, '0');
+    const day = String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
   }
 
-  // Render Scores Table
-  function renderScores() {
-    const tbody = document.getElementById('scoresBody');
-    tbody.innerHTML = '';
-    employees.forEach(emp => {
-      const s = rawScores[emp.id] || [80, 80, 80, 80, 80];
-      tbody.innerHTML += `
-        <tr>
-          <td class="font-monospace text-primary fw-bold">${emp.nik}</td>
-          <td class="fw-bold">${emp.name}</td>
-          <td><span class="badge bg-secondary bg-opacity-25">${emp.department}</span></td>
-          <td class="text-center">${s[0]}</td>
-          <td class="text-center">${s[1]}</td>
-          <td class="text-center">${s[2]}</td>
-          <td class="text-center">${s[3]}</td>
-          <td class="text-center">${s[4]}</td>
-        </tr>
-      `;
-    });
+  function escHtml(str) {
+    return String(str ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
   }
 
-  // Calculate SAW Ranking
-  function calculateAndRenderRanking() {
-    // 1. Max values
-    const maxVals = [100, 100, 100, 100, 100];
-    const results = [];
+  function createDefaultState() {
+    const today = getTodayStr();
+    const employees = [
+      { id: 3, nik: "ID-001", name: "Putri Regina", position: "Operator", department: "Marketing", status: "Aktif" },
+      { id: 4, nik: "ID-002", name: "Udi Sepudin", position: "Operator", department: "Produksi", status: "Pembinaan" },
+      { id: 5, nik: "ID-003", name: "Pian Sopian", position: "Operator", department: "Produksi", status: "Aktif" },
+      { id: 6, nik: "ID-004", name: "Wawan S", position: "Operator", department: "Produksi", status: "Aktif" },
+      { id: 7, nik: "ID-005", name: "Dodi H", position: "Operator", department: "Produksi", status: "Aktif" },
+      { id: 8, nik: "ID-006", name: "Wati", position: "Operator", department: "Finishing", status: "Aktif" },
+      { id: 9, nik: "ID-007", name: "M.Umo", position: "Operator", department: "Produksi", status: "Aktif" },
+      { id: 10, nik: "ID-008", name: "Aca Suryandi", position: "Operator", department: "Produksi", status: "Aktif" },
+      { id: 11, nik: "ID-009", name: "Aneu R", position: "Operator", department: "Marketing", status: "Aktif" },
+      { id: 12, nik: "ID-010", name: "Irvan E", position: "Operator", department: "Packing", status: "Aktif" },
+      { id: 18, nik: "ID-011", name: "Adli Zain Pribadi", position: "Operator", department: "Digital Marketing", status: "Aktif" },
+      { id: 19, nik: "ID-012", name: "S", position: "Operator", department: "Produksi", status: "Nonaktif" }
+    ];
 
-    employees.forEach(emp => {
-      const s = rawScores[emp.id] || [80, 80, 80, 80, 80];
-      let vScore = 0;
-      for (let j = 0; j < 5; j++) {
-        const r = s[j] / maxVals[j];
-        vScore += r * weights[j];
+    const criteria = [
+      { id: 1, code: "C1", name: "Presensi", weight: 10, type: "benefit", desc: "Tingkat kehadiran harian SOP" },
+      { id: 2, code: "C2", name: "Produktivitas", weight: 30, type: "benefit", desc: "Pencapaian kuota pasang sepatu harian" },
+      { id: 3, code: "C3", name: "Disiplin", weight: 20, type: "benefit", desc: "Kepatuhan jadwal shift kerja" },
+      { id: 4, code: "C4", name: "Kerja Sama", weight: 15, type: "benefit", desc: "Koordinasi antar lini produksi" },
+      { id: 5, code: "C5", name: "Kualitas Kerja", weight: 25, type: "benefit", desc: "Zero reject & ketelitian jahitan sol" }
+    ];
+
+    const scores = {
+      3:  { 1: 90, 2: 85, 3: 90, 4: 88, 5: 92 },
+      4:  { 1: 88, 2: 78, 3: 75, 4: 82, 5: 80 },
+      5:  { 1: 85, 2: 88, 3: 90, 4: 85, 5: 90 },
+      6:  { 1: 80, 2: 82, 3: 85, 4: 80, 5: 85 },
+      7:  { 1: 82, 2: 85, 3: 88, 4: 84, 5: 88 },
+      8:  { 1: 88, 2: 90, 3: 92, 4: 89, 5: 94 },
+      9:  { 1: 80, 2: 80, 3: 82, 4: 80, 5: 82 },
+      10: { 1: 84, 2: 86, 3: 85, 4: 85, 5: 88 },
+      11: { 1: 92, 2: 90, 3: 94, 4: 91, 5: 95 },
+      12: { 1: 85, 2: 88, 3: 86, 4: 85, 5: 88 },
+      18: { 1: 95, 2: 96, 3: 98, 4: 94, 5: 98 },
+      19: { 1: 65, 2: 60, 3: 68, 4: 62, 5: 65 }
+    };
+
+    const attendanceLogs = {};
+    attendanceLogs[today] = {
+      3: "Hadir", 4: "Terlambat", 5: "Hadir", 6: "Hadir", 7: "Hadir", 8: "Hadir",
+      9: "Hadir", 10: "Hadir", 11: "Hadir", 12: "Hadir", 18: "Hadir", 19: "Alpa"
+    };
+
+    const productionLogs = {};
+    productionLogs[today] = {
+      3: { qty: 42, reject: 1 },
+      4: { qty: 35, reject: 3 },
+      5: { qty: 48, reject: 1 },
+      6: { qty: 40, reject: 2 },
+      7: { qty: 44, reject: 1 },
+      8: { qty: 50, reject: 2 },
+      9: { qty: 38, reject: 2 },
+      10: { qty: 45, reject: 1 },
+      11: { qty: 46, reject: 0 },
+      12: { qty: 44, reject: 1 },
+      18: { qty: 52, reject: 0 },
+      19: { qty: 18, reject: 5 }
+    };
+
+    const sopRecords = [
+      { id: 1, date: today, employeeId: 19, action: "Layoff / Pengakhiran", reason: "Evaluasi hasil kinerja di bawah ambang batas (< 70). Kegagalan berulang di luar toleransi SOP.", status: "Executed" },
+      { id: 2, date: today, employeeId: 4, action: "Disipliner", reason: "Kinerja mingguan di bawah target minimum (80) & keterlambatan berulang. Pembinaan SP-1.", status: "SP1 Issued" },
+      { id: 3, date: today, employeeId: 8, action: "Evaluasi Mutu", reason: "Audit ketelitian finishing sol untuk menjaga standar zero reject.", status: "Under Review" }
+    ];
+
+    // Pairwise AHP upper triangle keyed as "idA_idB"
+    const ahpPairs = {
+      "1_2": 1/3,
+      "1_3": 1/2,
+      "1_4": 1/2,
+      "1_5": 1/3,
+      "2_3": 2,
+      "2_4": 2,
+      "2_5": 1,
+      "3_4": 1,
+      "3_5": 1/2,
+      "4_5": 1/2
+    };
+
+    return {
+      employees,
+      criteria,
+      scores,
+      attendanceLogs,
+      productionLogs,
+      sopRecords,
+      ahpPairs,
+      currentUser: "ADMIN UTAMA",
+      nextEmpId: 20,
+      nextCritId: 6,
+      nextSopId: 4
+    };
+  }
+
+  let state = loadState();
+  let chartInstance = null;
+
+  function loadState() {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && Array.isArray(parsed.employees) && Array.isArray(parsed.criteria)) {
+          return parsed;
+        }
       }
-      results.push({
-        nik: emp.nik,
-        name: emp.name,
-        department: emp.department,
-        score: vScore
+    } catch (e) {}
+    const fresh = createDefaultState();
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(fresh));
+    return fresh;
+  }
+
+  function saveState() {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  }
+
+  function showToast(msg, type = 'success') {
+    const container = document.getElementById('toastContainer');
+    const el = document.createElement('div');
+    el.className = `toast-pill ${type === 'warn' ? 'warn' : type === 'err' ? 'err' : ''}`;
+    const icon = type === 'warn' ? 'fa-triangle-exclamation text-warning' : type === 'err' ? 'fa-circle-xmark text-danger' : 'fa-circle-check text-success';
+    el.innerHTML = `<i class="fa-solid ${icon}"></i><span>${escHtml(msg)}</span>`;
+    container.appendChild(el);
+    setTimeout(() => { el.remove(); }, 3200);
+  }
+
+  /* =====================================================
+     THEME TOGGLE
+     ===================================================== */
+  function applyTheme(theme) {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem(THEME_KEY, theme);
+    const icon = document.getElementById('themeIcon');
+    if (icon) {
+      icon.className = theme === 'dark' ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+    }
+    renderPerformanceChart();
+  }
+
+  function toggleTheme() {
+    const current = document.documentElement.getAttribute('data-theme') || 'dark';
+    applyTheme(current === 'dark' ? 'light' : 'dark');
+    showToast(`Tema diubah ke mode ${current === 'dark' ? 'Terang' : 'Gelap'}`);
+  }
+
+  /* =====================================================
+     CORE SAW ENGINE (DYNAMIC BENEFIT/COST + NORMALIZATION)
+     ===================================================== */
+  function computeSAW() {
+    const emps = state.employees;
+    const crits = state.criteria;
+    const totalWeight = crits.reduce((s, c) => s + Number(c.weight || 0), 0);
+
+    const extrema = {};
+    crits.forEach(c => {
+      const vals = emps.map(e => Number((state.scores[e.id] && state.scores[e.id][c.id]) ?? 0));
+      if (c.type === 'benefit') {
+        extrema[c.id] = vals.length ? Math.max(...vals) : 1;
+      } else {
+        const posVals = vals.filter(v => v > 0);
+        extrema[c.id] = posVals.length ? Math.min(...posVals) : 1;
+      }
+    });
+
+    const rows = emps.map(emp => {
+      const norm = {};
+      const weighted = {};
+      let vTotal = 0;
+
+      crits.forEach(c => {
+        const raw = Number((state.scores[emp.id] && state.scores[emp.id][c.id]) ?? 0);
+        const ex = extrema[c.id];
+        let r = 0;
+        if (c.type === 'benefit') {
+          r = ex > 0 ? raw / ex : 0;
+        } else {
+          r = raw > 0 ? ex / raw : 0;
+        }
+        const w = totalWeight > 0 ? Number(c.weight) / totalWeight : 0;
+        norm[c.id] = r;
+        weighted[c.id] = r * w;
+        vTotal += r * w;
+      });
+
+      return { emp, norm, weighted, score: vTotal };
+    });
+
+    const ranked = [...rows].sort((a, b) => b.score - a.score);
+    return { extrema, rows, ranked, totalWeight };
+  }
+
+  /* =====================================================
+     DASHBOARD & CHART
+     ===================================================== */
+  function renderDashboard() {
+    const today = getTodayStr();
+    const totalEmp = state.employees.length;
+    const todayAtt = state.attendanceLogs[today] || {};
+    let presentCount = 0;
+    state.employees.forEach(e => {
+      const st = todayAtt[e.id];
+      if (st === 'Hadir' || st === 'Terlambat') presentCount++;
+    });
+
+    const attPct = totalEmp > 0 ? (presentCount / totalEmp) * 100 : 0;
+
+    let totalProd = 0;
+    Object.values(state.productionLogs).forEach(dayObj => {
+      Object.values(dayObj).forEach(item => {
+        totalProd += Number(item.qty || 0);
       });
     });
 
-    // Sort descending
-    results.sort((a, b) => b.score - a.score);
+    const saw = computeSAW();
+    const avgV = saw.ranked.length
+      ? saw.ranked.reduce((s, r) => s + r.score, 0) / saw.ranked.length
+      : 0;
+
+    document.getElementById('dashTotalEmp').textContent = totalEmp;
+    document.getElementById('dashPresentToday').textContent = `${presentCount} HADIR HARI INI`;
+    document.getElementById('dashAttendancePct').textContent = `${attPct.toFixed(1)}%`;
+    document.getElementById('dashAttendanceBar').style.width = `${attPct.toFixed(1)}%`;
+    document.getElementById('dashTotalProd').textContent = totalProd.toLocaleString('id-ID');
+    document.getElementById('dashAvgScore').textContent = avgV.toFixed(4);
+    document.getElementById('dashTopWinnerBadge').textContent = saw.ranked.length
+      ? `Top #1: ${saw.ranked[0].emp.name} (${saw.ranked[0].score.toFixed(4)})`
+      : 'Belum ada data';
+
+    document.getElementById('navEmpCount').textContent = totalEmp;
+    document.getElementById('navCritCount').textContent = state.criteria.length;
+    document.getElementById('navSopCount').textContent = state.sopRecords.length;
+
+    const topRow = document.getElementById('dashTopThreeRow');
+    topRow.innerHTML = '';
+    saw.ranked.slice(0, 3).forEach((item, idx) => {
+      const medalColors = ['#f59e0b', '#94a3b8', '#b45309'];
+      topRow.innerHTML += `
+        <div class="col-md-4">
+          <div class="p-3 rounded border" style="border-color: var(--border-color) !important; background: var(--bg-input);">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="badge" style="background:${medalColors[idx]}; color:#fff;">Juara #${idx + 1}</span>
+              <span class="font-monospace fw-bold text-primary">${item.score.toFixed(4)}</span>
+            </div>
+            <div class="fw-bold">${escHtml(item.emp.name)}</div>
+            <div class="small text-muted">${escHtml(item.emp.nik)} &bull; ${escHtml(item.emp.department)}</div>
+          </div>
+        </div>
+      `;
+    });
+
+    renderPerformanceChart(saw.ranked);
+  }
+
+  function renderPerformanceChart(rankedData) {
+    const canvas = document.getElementById('performanceChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+    const ranked = rankedData || computeSAW().ranked;
+    const topItems = ranked.slice(0, 8);
+    const isDark = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark';
+    const gridColor = isDark ? 'rgba(255,255,255,0.06)' : 'rgba(15,23,42,0.08)';
+    const tickColor = isDark ? '#94a3b8' : '#475569';
+
+    if (chartInstance) chartInstance.destroy();
+
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 0, 260);
+    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.55)');
+    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.08)');
+
+    chartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: topItems.map(r => r.emp.name.split(' ').slice(0, 2).join(' ')),
+        datasets: [{
+          label: 'Skor Akhir SAW (Vi)',
+          data: topItems.map(r => Number(r.score.toFixed(4))),
+          backgroundColor: gradient,
+          borderColor: '#3b82f6',
+          borderWidth: 2,
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 1.05,
+            grid: { color: gridColor },
+            ticks: { color: tickColor, font: { size: 11, weight: '600' } }
+          },
+          x: {
+            grid: { display: false },
+            ticks: { color: tickColor, font: { size: 11, weight: '600' } }
+          }
+        }
+      }
+    });
+  }
+
+  /* =====================================================
+     EMPLOYEES CRUD
+     ===================================================== */
+  function renderEmployees() {
+    const q = (document.getElementById('empSearchInput')?.value || '').toLowerCase();
+    const deptFilter = document.getElementById('empDeptFilter')?.value || '';
+
+    const depts = [...new Set(state.employees.map(e => e.department).filter(Boolean))];
+    const filterSel = document.getElementById('empDeptFilter');
+    if (filterSel) {
+      const prev = filterSel.value;
+      filterSel.innerHTML = '<option value="">Semua Divisi</option>' +
+        depts.map(d => `<option value="${escHtml(d)}">${escHtml(d)}</option>`).join('');
+      filterSel.value = depts.includes(prev) ? prev : '';
+    }
+
+    const activeCount = state.employees.filter(e => e.status === 'Aktif').length;
+    document.getElementById('empStatTotal').textContent = state.employees.length;
+    document.getElementById('empStatDiv').textContent = depts.length;
+    document.getElementById('empStatActive').textContent = state.employees.length
+      ? `${Math.round((activeCount / state.employees.length) * 100)}%`
+      : '0%';
+
+    const filtered = state.employees.filter(e => {
+      const matchQ = !q || e.name.toLowerCase().includes(q) || e.nik.toLowerCase().includes(q) || e.position.toLowerCase().includes(q);
+      const matchD = !deptFilter || e.department === deptFilter;
+      return matchQ && matchD;
+    });
+
+    const tbody = document.getElementById('empTableBody');
+    if (!filtered.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Tidak ada karyawan yang sesuai filter.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = filtered.map((emp, i) => {
+      const statusBadge = emp.status === 'Aktif'
+        ? '<span class="badge bg-success bg-opacity-20 text-success border border-success">Aktif</span>'
+        : emp.status === 'Pembinaan'
+          ? '<span class="badge bg-warning bg-opacity-20 text-warning border border-warning">Pembinaan</span>'
+          : '<span class="badge bg-secondary bg-opacity-25 text-muted border border-secondary">Nonaktif</span>';
+
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td class="font-monospace text-primary fw-bold">${escHtml(emp.nik)}</td>
+          <td class="fw-bold">${escHtml(emp.name)}</td>
+          <td>${escHtml(emp.position)}</td>
+          <td><span class="badge bg-secondary bg-opacity-25 border border-secondary">${escHtml(emp.department)}</span></td>
+          <td class="text-center">${statusBadge}</td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-info me-1" title="Edit" onclick="openEmployeeModal(${emp.id})">
+              <i class="fa-solid fa-pen"></i>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" title="Hapus" onclick="deleteEmployee(${emp.id})">
+              <i class="fa-solid fa-trash"></i>
+            </button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openEmployeeModal(id = null) {
+    document.getElementById('empFormId').value = id || '';
+    if (id) {
+      const emp = state.employees.find(e => e.id === id);
+      if (!emp) return;
+      document.getElementById('empModalTitle').textContent = 'Edit Data Karyawan';
+      document.getElementById('empFormNik').value = emp.nik;
+      document.getElementById('empFormName').value = emp.name;
+      document.getElementById('empFormPosition').value = emp.position;
+      document.getElementById('empFormDept').value = emp.department;
+      document.getElementById('empFormStatus').value = emp.status || 'Aktif';
+    } else {
+      document.getElementById('empModalTitle').textContent = 'Tambah Karyawan Baru';
+      document.getElementById('empFormNik').value = `ID-${String(state.employees.length + 1).padStart(3, '0')}`;
+      document.getElementById('empFormName').value = '';
+      document.getElementById('empFormPosition').value = 'Operator';
+      document.getElementById('empFormDept').value = 'Produksi';
+      document.getElementById('empFormStatus').value = 'Aktif';
+    }
+    openModal('employeeModal');
+  }
+
+  function saveEmployeeForm(e) {
+    e.preventDefault();
+    const idVal = document.getElementById('empFormId').value;
+    const nik = document.getElementById('empFormNik').value.trim();
+    const name = document.getElementById('empFormName').value.trim();
+    const position = document.getElementById('empFormPosition').value.trim();
+    const department = document.getElementById('empFormDept').value.trim();
+    const status = document.getElementById('empFormStatus').value;
+
+    if (idVal) {
+      const emp = state.employees.find(x => x.id === Number(idVal));
+      if (emp) {
+        emp.nik = nik; emp.name = name; emp.position = position; emp.department = department; emp.status = status;
+      }
+      showToast(`Data ${name} berhasil diperbarui`);
+    } else {
+      const newId = state.nextEmpId++;
+      state.employees.push({ id: newId, nik, name, position, department, status });
+      state.scores[newId] = {};
+      state.criteria.forEach(c => { state.scores[newId][c.id] = 80; });
+      showToast(`Karyawan ${name} berhasil ditambahkan`);
+    }
+
+    saveState();
+    closeModal('employeeModal');
+    refreshAllViews();
+  }
+
+  function deleteEmployee(id) {
+    const emp = state.employees.find(e => e.id === id);
+    if (!emp || !confirm(`Hapus karyawan "${emp.name}" dari sistem?`)) return;
+    state.employees = state.employees.filter(e => e.id !== id);
+    delete state.scores[id];
+    state.sopRecords = state.sopRecords.filter(s => s.employeeId !== id);
+    saveState();
+    showToast(`Karyawan ${emp.name} dihapus`, 'warn');
+    refreshAllViews();
+  }
+
+  /* =====================================================
+     CRITERIA CRUD & NORMALIZATION
+     ===================================================== */
+  function renderCriteria() {
+    const totalW = state.criteria.reduce((s, c) => s + Number(c.weight || 0), 0);
+    const benefitCount = state.criteria.filter(c => c.type === 'benefit').length;
+    const costCount = state.criteria.filter(c => c.type === 'cost').length;
+
+    const totalEl = document.getElementById('critTotalWeight');
+    totalEl.textContent = `${totalW.toFixed(1).replace(/\.0$/, '')}%`;
+    totalEl.style.color = Math.abs(totalW - 100) < 0.2 ? 'var(--success)' : 'var(--warning)';
+    document.getElementById('btnNormalizeWeights').style.display = Math.abs(totalW - 100) >= 0.2 ? 'inline-block' : 'none';
+    document.getElementById('critBenefitCount').textContent = benefitCount;
+    document.getElementById('critCostCount').textContent = costCount;
+
+    const tbody = document.getElementById('criteriaTableBody');
+    tbody.innerHTML = state.criteria.map((c, idx) => {
+      const dec = totalW > 0 ? (Number(c.weight) / totalW).toFixed(3) : '0.000';
+      const badge = c.type === 'benefit'
+        ? '<span class="badge bg-success bg-opacity-20 text-success border border-success">BENEFIT</span>'
+        : '<span class="badge bg-warning bg-opacity-20 text-warning border border-warning">COST</span>';
+      return `
+        <tr>
+          <td class="font-monospace fw-bold text-primary">${escHtml(c.code || ('C' + (idx + 1)))}</td>
+          <td class="fw-bold">${escHtml(c.name)}</td>
+          <td class="text-center fw-bold text-primary">${Number(c.weight).toFixed(1).replace(/\.0$/, '')}%</td>
+          <td class="text-center font-monospace text-muted">${dec}</td>
+          <td>${badge}</td>
+          <td class="small text-muted">${escHtml(c.desc || '-')}</td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-info me-1" onclick="openCriteriaModal(${c.id})"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteCriteria(${c.id})"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openCriteriaModal(id = null) {
+    document.getElementById('critFormId').value = id || '';
+    if (id) {
+      const c = state.criteria.find(x => x.id === id);
+      if (!c) return;
+      document.getElementById('critModalTitle').textContent = 'Edit Kriteria';
+      document.getElementById('critFormName').value = c.name;
+      document.getElementById('critFormWeight').value = c.weight;
+      document.getElementById('critFormType').value = c.type;
+      document.getElementById('critFormDesc').value = c.desc || '';
+    } else {
+      document.getElementById('critModalTitle').textContent = 'Tambah Kriteria Baru';
+      document.getElementById('critFormName').value = '';
+      document.getElementById('critFormWeight').value = 10;
+      document.getElementById('critFormType').value = 'benefit';
+      document.getElementById('critFormDesc').value = '';
+    }
+    openModal('criteriaModal');
+  }
+
+  function saveCriteriaForm(e) {
+    e.preventDefault();
+    const idVal = document.getElementById('critFormId').value;
+    const name = document.getElementById('critFormName').value.trim();
+    const weight = Number(document.getElementById('critFormWeight').value);
+    const type = document.getElementById('critFormType').value;
+    const desc = document.getElementById('critFormDesc').value.trim();
+
+    if (idVal) {
+      const c = state.criteria.find(x => x.id === Number(idVal));
+      if (c) { c.name = name; c.weight = weight; c.type = type; c.desc = desc; }
+      showToast(`Kriteria "${name}" diperbarui`);
+    } else {
+      const newId = state.nextCritId++;
+      const code = `C${state.criteria.length + 1}`;
+      state.criteria.push({ id: newId, code, name, weight, type, desc });
+      state.employees.forEach(emp => {
+        if (!state.scores[emp.id]) state.scores[emp.id] = {};
+        state.scores[emp.id][newId] = type === 'benefit' ? 80 : 10;
+      });
+      showToast(`Kriteria "${name}" ditambahkan`);
+    }
+    saveState();
+    closeModal('criteriaModal');
+    refreshAllViews();
+  }
+
+  function deleteCriteria(id) {
+    if (state.criteria.length <= 2) {
+      showToast('Minimal harus ada 2 kriteria penilaian', 'err');
+      return;
+    }
+    const c = state.criteria.find(x => x.id === id);
+    if (!c || !confirm(`Hapus kriteria "${c.name}"?`)) return;
+    state.criteria = state.criteria.filter(x => x.id !== id);
+    state.employees.forEach(emp => {
+      if (state.scores[emp.id]) delete state.scores[emp.id][id];
+    });
+    saveState();
+    showToast(`Kriteria "${c.name}" dihapus`, 'warn');
+    refreshAllViews();
+  }
+
+  function normalizeCriteriaWeights() {
+    const total = state.criteria.reduce((s, c) => s + Number(c.weight || 0), 0);
+    if (total <= 0) return;
+    state.criteria.forEach(c => {
+      c.weight = Number(((Number(c.weight) / total) * 100).toFixed(2));
+    });
+    saveState();
+    showToast('Bobot kriteria dinormalisasi menjadi tepat 100%');
+    refreshAllViews();
+  }
+
+  /* =====================================================
+     SCORES MATRIX & SINGLE INPUT
+     ===================================================== */
+  function renderScores() {
+    const empSel = document.getElementById('singleScoreEmp');
+    const critSel = document.getElementById('singleScoreCrit');
+    if (empSel) {
+      const prevE = empSel.value;
+      empSel.innerHTML = state.employees.map(e => `<option value="${e.id}">${escHtml(e.nik)} - ${escHtml(e.name)}</option>`).join('');
+      if (prevE) empSel.value = prevE;
+    }
+    if (critSel) {
+      const prevC = critSel.value;
+      critSel.innerHTML = state.criteria.map(c => `<option value="${c.id}">${escHtml(c.code || '')} ${escHtml(c.name)} (${c.weight}%)</option>`).join('');
+      if (prevC) critSel.value = prevC;
+    }
+
+    const head = document.getElementById('scoresHead');
+    head.innerHTML = `
+      <tr>
+        <th>NIK</th>
+        <th>Nama Karyawan</th>
+        <th>Divisi</th>
+        ${state.criteria.map(c => `<th class="text-center">${escHtml(c.name)}<br><span class="text-primary">(${Number(c.weight).toFixed(1).replace(/\.0$/,'')}%)</span></th>`).join('')}
+      </tr>
+    `;
+
+    const q = (document.getElementById('scoreSearchInput')?.value || '').toLowerCase();
+    const list = state.employees.filter(e => !q || e.name.toLowerCase().includes(q) || e.nik.toLowerCase().includes(q));
+
+    const tbody = document.getElementById('scoresBody');
+    tbody.innerHTML = list.map(emp => {
+      const empScores = state.scores[emp.id] || {};
+      return `
+        <tr>
+          <td class="font-monospace text-primary fw-bold">${escHtml(emp.nik)}</td>
+          <td class="fw-bold">${escHtml(emp.name)}</td>
+          <td><span class="badge bg-secondary bg-opacity-25">${escHtml(emp.department)}</span></td>
+          ${state.criteria.map(c => {
+            const val = empScores[c.id] ?? 0;
+            return `
+              <td class="text-center">
+                <input type="number" class="form-control form-control-theme score-input-cell mx-auto"
+                       data-emp="${emp.id}" data-crit="${c.id}"
+                       min="0" max="100" step="0.01" value="${val}">
+              </td>
+            `;
+          }).join('')}
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function submitSingleScore(e) {
+    e.preventDefault();
+    const empId = Number(document.getElementById('singleScoreEmp').value);
+    const critId = Number(document.getElementById('singleScoreCrit').value);
+    const val = Math.max(0, Math.min(100, Number(document.getElementById('singleScoreVal').value)));
+    if (!state.scores[empId]) state.scores[empId] = {};
+    state.scores[empId][critId] = val;
+    saveState();
+    showToast('Skor individu berhasil diperbarui & dihitung ulang');
+    refreshAllViews();
+  }
+
+  function saveInlineScores() {
+    const inputs = document.querySelectorAll('#scoresBody input.score-input-cell');
+    inputs.forEach(inp => {
+      const empId = Number(inp.dataset.emp);
+      const critId = Number(inp.dataset.crit);
+      const val = Math.max(0, Math.min(100, Number(inp.value || 0)));
+      if (!state.scores[empId]) state.scores[empId] = {};
+      state.scores[empId][critId] = val;
+    });
+    saveState();
+    showToast('Semua perubahan matriks skor berhasil disimpan & peringkat diperbarui');
+    refreshAllViews();
+  }
+
+  function syncAttendanceAndProductionToScores() {
+    const presCrit = state.criteria.find(c => /presensi|absensi|kehadiran/i.test(c.name));
+    const prodCrit = state.criteria.find(c => /produktivitas|produksi/i.test(c.name));
+
+    const attDates = Object.keys(state.attendanceLogs);
+    const prodTotals = {};
+    let maxProd = 1;
+
+    state.employees.forEach(emp => {
+      let totalQty = 0;
+      Object.values(state.productionLogs).forEach(dayObj => {
+        if (dayObj[emp.id]) totalQty += Number(dayObj[emp.id].qty || 0);
+      });
+      prodTotals[emp.id] = totalQty;
+      if (totalQty > maxProd) maxProd = totalQty;
+    });
+
+    state.employees.forEach(emp => {
+      if (!state.scores[emp.id]) state.scores[emp.id] = {};
+      if (presCrit && attDates.length) {
+        let hadirPts = 0;
+        attDates.forEach(d => {
+          const st = state.attendanceLogs[d][emp.id];
+          if (st === 'Hadir') hadirPts += 1;
+          else if (st === 'Terlambat') hadirPts += 0.75;
+          else if (st === 'Izin') hadirPts += 0.5;
+        });
+        state.scores[emp.id][presCrit.id] = Math.round((hadirPts / attDates.length) * 100);
+      }
+      if (prodCrit && maxProd > 0) {
+        state.scores[emp.id][prodCrit.id] = Math.round((prodTotals[emp.id] / maxProd) * 100);
+      }
+    });
+
+    saveState();
+    showToast('Skor Presensi & Produktivitas disinkronkan dari log operasional ke SAW');
+    refreshAllViews();
+  }
+
+  /* =====================================================
+     SOP PEMBERHENTIAN & EARLY WARNING
+     ===================================================== */
+  function renderSOP() {
+    const saw = computeSAW();
+    const lowPerformers = saw.ranked.filter(r => r.score < 0.78);
+    const warnBox = document.getElementById('sopWarningBox');
+    const autoList = document.getElementById('sopAutoList');
+
+    if (lowPerformers.length) {
+      warnBox.style.display = 'block';
+      autoList.innerHTML = lowPerformers.map(r => `
+        <div class="d-flex align-items-center gap-2 px-3 py-2 rounded border" style="border-color: rgba(245,158,11,0.4) !important; background: rgba(245,158,11,0.08);">
+          <span class="fw-bold">${escHtml(r.emp.name)}</span>
+          <span class="font-monospace small text-warning">(V=${r.score.toFixed(4)})</span>
+          <button class="btn btn-xs btn-warning text-dark fw-bold py-0 px-2" style="font-size:0.75rem;" onclick="openSopModal(null, ${r.emp.id})">
+            + Buat SOP
+          </button>
+        </div>
+      `).join('');
+    } else {
+      warnBox.style.display = 'none';
+    }
+
+    const statusFilter = document.getElementById('sopStatusFilter')?.value || '';
+    const list = state.sopRecords.filter(s => !statusFilter || s.status === statusFilter);
+    const tbody = document.getElementById('sopTableBody');
+
+    if (!list.length) {
+      tbody.innerHTML = '<tr><td colspan="7" class="text-center text-muted py-4">Belum ada catatan SOP pada filter ini.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = list.map(rec => {
+      const emp = state.employees.find(e => e.id === rec.employeeId);
+      const empName = emp ? emp.name : '(Karyawan Terhapus)';
+      const actBadge = rec.action.includes('Layoff')
+        ? '<span class="badge bg-danger bg-opacity-20 text-danger border border-danger">' + escHtml(rec.action) + '</span>'
+        : rec.action.includes('Peringatan') || rec.action.includes('Disipliner')
+          ? '<span class="badge bg-warning bg-opacity-20 text-warning border border-warning">' + escHtml(rec.action) + '</span>'
+          : '<span class="badge bg-info bg-opacity-20 text-info border border-info">' + escHtml(rec.action) + '</span>';
+
+      const stBadge = rec.status === 'Executed'
+        ? 'bg-secondary'
+        : rec.status === 'Cleared'
+          ? 'bg-success'
+          : rec.status.includes('SP')
+            ? 'bg-warning text-dark'
+            : 'bg-info text-dark';
+
+      return `
+        <tr>
+          <td class="font-monospace">#${rec.id}</td>
+          <td class="small text-muted font-monospace">${escHtml(rec.date)}</td>
+          <td class="fw-bold">${escHtml(empName)}</td>
+          <td>${actBadge}</td>
+          <td class="small">${escHtml(rec.reason)}</td>
+          <td><span class="badge ${stBadge}">${escHtml(rec.status)}</span></td>
+          <td class="text-center">
+            <button class="btn btn-sm btn-outline-info me-1" onclick="openSopModal(${rec.id})"><i class="fa-solid fa-pen"></i></button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteSop(${rec.id})"><i class="fa-solid fa-trash"></i></button>
+          </td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  function openSopModal(id = null, presetEmpId = null) {
+    const sel = document.getElementById('sopFormEmp');
+    sel.innerHTML = state.employees.map(e => `<option value="${e.id}">${escHtml(e.nik)} - ${escHtml(e.name)}</option>`).join('');
+    document.getElementById('sopFormId').value = id || '';
+
+    if (id) {
+      const rec = state.sopRecords.find(s => s.id === id);
+      if (!rec) return;
+      document.getElementById('sopModalTitle').textContent = 'Edit Catatan SOP';
+      sel.value = rec.employeeId;
+      document.getElementById('sopFormAction').value = rec.action;
+      document.getElementById('sopFormStatus').value = rec.status;
+      document.getElementById('sopFormReason').value = rec.reason;
+    } else {
+      document.getElementById('sopModalTitle').textContent = 'Tambah Catatan SOP';
+      if (presetEmpId) sel.value = presetEmpId;
+      document.getElementById('sopFormAction').value = 'Disipliner';
+      document.getElementById('sopFormStatus').value = 'Under Review';
+      document.getElementById('sopFormReason').value = '';
+    }
+    openModal('sopModal');
+  }
+
+  function saveSopForm(e) {
+    e.preventDefault();
+    const idVal = document.getElementById('sopFormId').value;
+    const employeeId = Number(document.getElementById('sopFormEmp').value);
+    const action = document.getElementById('sopFormAction').value;
+    const status = document.getElementById('sopFormStatus').value;
+    const reason = document.getElementById('sopFormReason').value.trim();
+
+    if (idVal) {
+      const rec = state.sopRecords.find(s => s.id === Number(idVal));
+      if (rec) { rec.employeeId = employeeId; rec.action = action; rec.status = status; rec.reason = reason; }
+      showToast('Catatan SOP berhasil diperbarui');
+    } else {
+      state.sopRecords.unshift({
+        id: state.nextSopId++,
+        date: getTodayStr(),
+        employeeId,
+        action,
+        reason,
+        status
+      });
+      showToast('Catatan SOP baru ditambahkan');
+    }
+    saveState();
+    closeModal('sopModal');
+    refreshAllViews();
+  }
+
+  function deleteSop(id) {
+    if (!confirm('Hapus catatan SOP ini?')) return;
+    state.sopRecords = state.sopRecords.filter(s => s.id !== id);
+    saveState();
+    showToast('Catatan SOP dihapus', 'warn');
+    refreshAllViews();
+  }
+
+  /* =====================================================
+     PRESENSI HARIAN, PRODUKSI & REKAP
+     ===================================================== */
+  function renderDailyOpsForms() {
+    const attDateInput = document.getElementById('attDateInput');
+    const prodDateInput = document.getElementById('prodDateInput');
+    if (!attDateInput.value) attDateInput.value = getTodayStr();
+    if (!prodDateInput.value) prodDateInput.value = getTodayStr();
+
+    const attDate = attDateInput.value;
+    const prodDate = prodDateInput.value;
+    const attDay = state.attendanceLogs[attDate] || {};
+    const prodDay = state.productionLogs[prodDate] || {};
+
+    document.getElementById('dailyAttBody').innerHTML = state.employees.map(emp => {
+      const cur = attDay[emp.id] || 'Hadir';
+      return `
+        <tr>
+          <td>
+            <div class="fw-bold">${escHtml(emp.name)}</div>
+            <div class="small text-muted font-monospace">${escHtml(emp.nik)}</div>
+          </td>
+          <td>
+            <select class="form-select form-select-theme daily-att-sel" data-emp="${emp.id}">
+              <option value="Hadir" ${cur === 'Hadir' ? 'selected' : ''}>Hadir</option>
+              <option value="Terlambat" ${cur === 'Terlambat' ? 'selected' : ''}>Terlambat</option>
+              <option value="Izin" ${cur === 'Izin' ? 'selected' : ''}>Izin</option>
+              <option value="Alpa" ${cur === 'Alpa' ? 'selected' : ''}>Alpa</option>
+            </select>
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    document.getElementById('dailyProdBody').innerHTML = state.employees.map(emp => {
+      const p = prodDay[emp.id] || { qty: 0, reject: 0 };
+      return `
+        <tr>
+          <td>
+            <div class="fw-bold">${escHtml(emp.name)}</div>
+            <div class="small text-muted font-monospace">${escHtml(emp.nik)}</div>
+          </td>
+          <td class="text-center">
+            <input type="number" min="0" class="form-control form-control-theme text-center mx-auto daily-prod-qty" style="width:90px;" data-emp="${emp.id}" value="${p.qty}">
+          </td>
+          <td class="text-center">
+            <input type="number" min="0" class="form-control form-control-theme text-center mx-auto daily-prod-rej" style="width:75px;" data-emp="${emp.id}" value="${p.reject}">
+          </td>
+        </tr>
+      `;
+    }).join('');
+
+    renderRekapTable();
+  }
+
+  function markAllPresent() {
+    document.querySelectorAll('.daily-att-sel').forEach(sel => { sel.value = 'Hadir'; });
+  }
+
+  function saveDailyAttendance() {
+    const date = document.getElementById('attDateInput').value || getTodayStr();
+    if (!state.attendanceLogs[date]) state.attendanceLogs[date] = {};
+    document.querySelectorAll('.daily-att-sel').forEach(sel => {
+      state.attendanceLogs[date][Number(sel.dataset.emp)] = sel.value;
+    });
+    syncAttendanceAndProductionToScores();
+    showToast(`Presensi tanggal ${date} disimpan & disinkronkan`);
+  }
+
+  function saveDailyProduction() {
+    const date = document.getElementById('prodDateInput').value || getTodayStr();
+    if (!state.productionLogs[date]) state.productionLogs[date] = {};
+    document.querySelectorAll('.daily-prod-qty').forEach(inp => {
+      const empId = Number(inp.dataset.emp);
+      const rejInp = document.querySelector(`.daily-prod-rej[data-emp="${empId}"]`);
+      state.productionLogs[date][empId] = {
+        qty: Math.max(0, Number(inp.value || 0)),
+        reject: Math.max(0, Number(rejInp?.value || 0))
+      };
+    });
+    syncAttendanceAndProductionToScores();
+    showToast(`Log produksi tanggal ${date} disimpan & disinkronkan`);
+  }
+
+  function renderRekapTable() {
+    const dates = Object.keys(state.attendanceLogs);
+    const tbody = document.getElementById('rekapTableBody');
+
+    tbody.innerHTML = state.employees.map(emp => {
+      let hadir = 0, telat = 0, izinAlpa = 0;
+      dates.forEach(d => {
+        const st = state.attendanceLogs[d][emp.id];
+        if (st === 'Hadir') hadir++;
+        else if (st === 'Terlambat') telat++;
+        else if (st === 'Izin' || st === 'Alpa') izinAlpa++;
+      });
+
+      const pct = dates.length ? (((hadir + telat * 0.75) / dates.length) * 100).toFixed(1) : '0.0';
+      let totQty = 0, totRej = 0;
+      Object.values(state.productionLogs).forEach(dayObj => {
+        if (dayObj[emp.id]) {
+          totQty += Number(dayObj[emp.id].qty || 0);
+          totRej += Number(dayObj[emp.id].reject || 0);
+        }
+      });
+
+      return `
+        <tr>
+          <td class="font-monospace text-primary fw-bold">${escHtml(emp.nik)}</td>
+          <td class="fw-bold">${escHtml(emp.name)}</td>
+          <td class="text-center text-success fw-bold">${hadir}</td>
+          <td class="text-center text-warning fw-bold">${telat}</td>
+          <td class="text-center text-danger fw-bold">${izinAlpa}</td>
+          <td class="text-center font-monospace fw-bold">${pct}%</td>
+          <td class="text-center font-monospace fw-bold text-primary">${totQty}</td>
+          <td class="text-center font-monospace text-muted">${totRej}</td>
+        </tr>
+      `;
+    }).join('');
+  }
+
+  /* =====================================================
+     AHP PAIRWISE MATRIX ENGINE
+     ===================================================== */
+  const SAATY_RI = { 1: 0, 2: 0, 3: 0.58, 4: 0.90, 5: 1.12, 6: 1.24, 7: 1.32, 8: 1.41, 9: 1.45, 10: 1.49 };
+  const SAATY_OPTIONS = [
+    { val: 9, label: "9" }, { val: 7, label: "7" }, { val: 5, label: "5" },
+    { val: 3, label: "3" }, { val: 2, label: "2" }, { val: 1, label: "1" },
+    { val: 1/2, label: "1/2" }, { val: 1/3, label: "1/3" },
+    { val: 1/5, label: "1/5" }, { val: 1/7, label: "1/7" }, { val: 1/9, label: "1/9" }
+  ];
+
+  function getPairValue(idA, idB) {
+    if (idA === idB) return 1;
+    const key = `${idA}_${idB}`;
+    if (state.ahpPairs[key] !== undefined) return Number(state.ahpPairs[key]);
+    const revKey = `${idB}_${idA}`;
+    if (state.ahpPairs[revKey] !== undefined) return 1 / Number(state.ahpPairs[revKey]);
+    return 1;
+  }
+
+  function computeAHP() {
+    const crits = state.criteria;
+    const n = crits.length;
+    const matrix = Array.from({ length: n }, (_, i) =>
+      Array.from({ length: n }, (_, j) => (i === j ? 1 : getPairValue(crits[i].id, crits[j].id)))
+    );
+
+    const colSums = Array.from({ length: n }, (_, j) =>
+      matrix.reduce((sum, row) => sum + row[j], 0)
+    );
+
+    const normMatrix = matrix.map(row => row.map((v, j) => (colSums[j] ? v / colSums[j] : 0)));
+    const weights = normMatrix.map(row => row.reduce((a, b) => a + b, 0) / n);
+
+    const aw = matrix.map(row => row.reduce((sum, v, j) => sum + v * weights[j], 0));
+    const lambdaMax = weights.reduce((sum, w, i) => sum + (w > 0 ? aw[i] / w : 0), 0) / n;
+    const ci = n > 1 ? (lambdaMax - n) / (n - 1) : 0;
+    const ri = SAATY_RI[n] ?? 1.49;
+    const cr = ri > 0 ? ci / ri : 0;
+
+    return { crits, n, matrix, colSums, normMatrix, weights, lambdaMax, ci, ri, cr };
+  }
+
+  function closestSaatyOption(val) {
+    let best = SAATY_OPTIONS[0].val;
+    let minDiff = Infinity;
+    SAATY_OPTIONS.forEach(opt => {
+      const diff = Math.abs(opt.val - val);
+      if (diff < minDiff) { minDiff = diff; best = opt.val; }
+    });
+    return best;
+  }
+
+  function openAHPModal() {
+    renderAHPModal();
+    openModal('ahpModal');
+  }
+
+  function renderAHPModal() {
+    const res = computeAHP();
+    document.getElementById('ahpLambdaMax').textContent = res.lambdaMax.toFixed(3);
+    document.getElementById('ahpCI').textContent = res.ci.toFixed(3);
+    document.getElementById('ahpRI').textContent = res.ri.toFixed(2);
+    document.getElementById('ahpCR').textContent = res.cr.toFixed(4);
+
+    const alertBox = document.getElementById('ahpStatusAlert');
+    const isConsistent = res.cr < 0.1;
+    alertBox.className = `alert ${isConsistent ? 'alert-success' : 'alert-danger'} py-2 small fw-semibold mb-3`;
+    alertBox.innerHTML = isConsistent
+      ? `<i class="fa-solid fa-circle-check me-1"></i> Rasio Konsistensi CR = ${res.cr.toFixed(4)} (&lt; 0.10) — Matriks KONSISTEN dan valid digunakan.`
+      : `<i class="fa-solid fa-triangle-exclamation me-1"></i> Rasio Konsistensi CR = ${res.cr.toFixed(4)} (&ge; 0.10) — Nilai perbandingan tidak konsisten, mohon sesuaikan matriks!`;
+
+    const tbl = document.getElementById('ahpMatrixTable');
+    tbl.innerHTML = `
+      <thead>
+        <tr>
+          <th>Kriteria</th>
+          ${res.crits.map(c => `<th class="text-center">${escHtml(c.name)}</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${res.crits.map((rowC, i) => `
+          <tr>
+            <td class="fw-bold text-primary">${escHtml(rowC.name)}</td>
+            ${res.crits.map((colC, j) => {
+              if (i === j) return '<td class="text-center fw-bold text-muted">1.00</td>';
+              if (i < j) {
+                const cur = closestSaatyOption(res.matrix[i][j]);
+                return `
+                  <td class="text-center">
+                    <select class="form-select form-select-theme form-select-sm text-center mx-auto" style="width:76px;"
+                            onchange="updateAHPPair(${rowC.id}, ${colC.id}, this.value)">
+                      ${SAATY_OPTIONS.map(o => `<option value="${o.val}" ${Math.abs(o.val - cur) < 1e-6 ? 'selected' : ''}>${o.label}</option>`).join('')}
+                    </select>
+                  </td>
+                `;
+              }
+              return `<td class="text-center font-monospace text-muted">${res.matrix[i][j].toFixed(2)}</td>`;
+            }).join('')}
+          </tr>
+        `).join('')}
+        <tr style="border-top:2px solid var(--border-color);">
+          <td class="fw-bold">Jumlah Kolom</td>
+          ${res.colSums.map(s => `<td class="text-center fw-bold font-monospace text-info">${s.toFixed(2)}</td>`).join('')}
+        </tr>
+      </tbody>
+    `;
+
+    document.getElementById('ahpWeightsPreview').innerHTML = res.crits.map((c, idx) => `
+      <div class="col-md-4 col-6">
+        <div class="p-2 px-3 rounded border d-flex justify-content-between align-items-center" style="border-color: var(--border-color) !important; background: var(--bg-input);">
+          <span class="small fw-bold">${escHtml(c.name)}</span>
+          <span class="font-monospace fw-bold text-success">${(res.weights[idx] * 100).toFixed(2)}%</span>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function updateAHPPair(idA, idB, val) {
+    state.ahpPairs[`${idA}_${idB}`] = Number(val);
+    delete state.ahpPairs[`${idB}_${idA}`];
+    saveState();
+    renderAHPModal();
+  }
+
+  function resetAHPMatrix() {
+    state.ahpPairs = createDefaultState().ahpPairs;
+    saveState();
+    renderAHPModal();
+    showToast('Matriks AHP dikembalikan ke nilai default');
+  }
+
+  function applyAHPWeights() {
+    const res = computeAHP();
+    if (res.cr >= 0.1) {
+      if (!confirm(`CR saat ini ${res.cr.toFixed(4)} (>= 0.10). Tetap terapkan bobot?`)) return;
+    }
+    res.crits.forEach((c, idx) => {
+      c.weight = Number((res.weights[idx] * 100).toFixed(2));
+    });
+    saveState();
+    closeModal('ahpModal');
+    showToast('Bobot Priority Vector AHP berhasil diterapkan ke Kriteria SAW!');
+    refreshAllViews();
+  }
+
+  /* =====================================================
+     RANKING & STEP-BY-STEP SAW MATRICES
+     ===================================================== */
+  function switchRankingSubtab(tab) {
+    const isLead = tab === 'leaderboard';
+    document.getElementById('subtab-leaderboard').style.display = isLead ? 'block' : 'none';
+    document.getElementById('subtab-steps').style.display = isLead ? 'none' : 'block';
+    document.getElementById('btnSubRank').classList.toggle('active', isLead);
+    document.getElementById('btnSubSteps').classList.toggle('active', !isLead);
+  }
+
+  function renderRanking() {
+    const saw = computeSAW();
+    const crits = state.criteria;
+
+    document.getElementById('rankingWeightNote').innerHTML =
+      `Total Bobot: <strong class="${Math.abs(saw.totalWeight - 100) < 0.2 ? 'text-success' : 'text-warning'}">${saw.totalWeight.toFixed(1).replace(/\.0$/, '')}%</strong> (Dinormalisasi otomatis dalam kalkulasi SAW)`;
 
     const tbody = document.getElementById('rankingBody');
-    tbody.innerHTML = '';
-    results.forEach((item, idx) => {
+    tbody.innerHTML = saw.ranked.map((item, idx) => {
       let badge = `<span class="fw-bold text-muted ps-2">#${idx + 1}</span>`;
       if (idx === 0) badge = `<span class="badge bg-warning text-dark px-2 py-1"><i class="fa-solid fa-trophy"></i> Juara 1</span>`;
       else if (idx === 1) badge = `<span class="badge bg-secondary text-white px-2 py-1">Juara 2</span>`;
       else if (idx === 2) badge = `<span class="badge text-white px-2 py-1" style="background:#b45309">Juara 3</span>`;
 
-      const status = item.score >= 0.90 ? '<span class="badge bg-success bg-opacity-20 text-success border border-success">Sangat Baik (Prioritas Bonus)</span>' :
-                     item.score >= 0.80 ? '<span class="badge bg-info bg-opacity-20 text-info border border-info">Baik (Pertahankan)</span>' :
-                     '<span class="badge bg-warning bg-opacity-20 text-warning border border-warning">Cukup (Perlu Pembinaan)</span>';
+      const status = item.score >= 0.90
+        ? '<span class="badge bg-success bg-opacity-20 text-success border border-success">Sangat Baik (Prioritas Bonus)</span>'
+        : item.score >= 0.80
+          ? '<span class="badge bg-info bg-opacity-20 text-info border border-info">Baik (Pertahankan)</span>'
+          : '<span class="badge bg-warning bg-opacity-20 text-warning border border-warning">Cukup (Perlu Pembinaan)</span>';
 
-      tbody.innerHTML += `
-        <tr class="${idx === 0 ? 'table-warning bg-opacity-10' : ''}">
+      return `
+        <tr>
           <td>${badge}</td>
-          <td class="font-monospace text-primary fw-bold">${item.nik}</td>
-          <td class="fw-bold">${item.name}</td>
-          <td>${item.department}</td>
-          <td class="text-center fw-bold ${idx === 0 ? 'text-success fs-6' : 'text-primary'}">${item.score.toFixed(4)}</td>
+          <td class="font-monospace text-primary fw-bold">${escHtml(item.emp.nik)}</td>
+          <td class="fw-bold">${escHtml(item.emp.name)}</td>
+          <td>${escHtml(item.emp.department)}</td>
+          <td class="text-center font-monospace fw-bold ${idx === 0 ? 'text-success fs-6' : 'text-primary'}">${item.score.toFixed(4)}</td>
           <td class="text-center">${status}</td>
         </tr>
       `;
-    });
+    }).join('');
+
+    if (saw.ranked.length) {
+      const top = saw.ranked[0];
+      document.getElementById('winnerName').textContent = top.emp.name;
+      document.getElementById('winnerDept').textContent = `${top.emp.nik} • ${top.emp.position} (${top.emp.department})`;
+      document.getElementById('winnerScore').textContent = top.score.toFixed(4);
+    }
+
+    // Step [1] Matrix X
+    document.getElementById('sawMatrixXTable').innerHTML = `
+      <thead>
+        <tr>
+          <th>Alternatif</th>
+          ${crits.map(c => `<th class="text-center">${escHtml(c.name)}<br><small class="text-primary">(${c.type.toUpperCase()})</small></th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${saw.rows.map(r => `
+          <tr>
+            <td class="fw-bold">${escHtml(r.emp.name)}</td>
+            ${crits.map(c => `<td class="text-center font-monospace">${(state.scores[r.emp.id] && state.scores[r.emp.id][c.id]) ?? 0}</td>`).join('')}
+          </tr>
+        `).join('')}
+        <tr style="border-top:2px solid var(--border-color);">
+          <td class="fw-bold text-info">Nilai Ekstrem (Max / Min)</td>
+          ${crits.map(c => `<td class="text-center font-monospace fw-bold text-info">${saw.extrema[c.id]} (${c.type === 'benefit' ? 'Max' : 'Min'})</td>`).join('')}
+        </tr>
+      </tbody>
+    `;
+
+    // Step [2] Matrix R
+    document.getElementById('sawMatrixRTable').innerHTML = `
+      <thead>
+        <tr>
+          <th>Alternatif</th>
+          ${crits.map(c => `<th class="text-center">${escHtml(c.name)} (r<sub>ij</sub>)</th>`).join('')}
+        </tr>
+      </thead>
+      <tbody>
+        ${saw.rows.map(r => `
+          <tr>
+            <td class="fw-bold">${escHtml(r.emp.name)}</td>
+            ${crits.map(c => `<td class="text-center font-monospace text-primary fw-bold">${r.norm[c.id].toFixed(4)}</td>`).join('')}
+          </tr>
+        `).join('')}
+      </tbody>
+    `;
+
+    // Step [3] Matrix V
+    document.getElementById('sawMatrixVTable').innerHTML = `
+      <thead>
+        <tr>
+          <th>Alternatif</th>
+          ${crits.map(c => `<th class="text-center">w&middot;r (${escHtml(c.code || c.name)})</th>`).join('')}
+          <th class="text-center">Total V<sub>i</sub></th>
+        </tr>
+      </thead>
+      <tbody>
+        ${saw.ranked.map(r => `
+          <tr>
+            <td class="fw-bold">${escHtml(r.emp.name)}</td>
+            ${crits.map(c => `<td class="text-center font-monospace">${r.weighted[c.id].toFixed(4)}</td>`).join('')}
+            <td class="text-center font-monospace fw-bold text-success">${r.score.toFixed(4)}</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    `;
   }
 
-  // Switch Navigation
+  /* =====================================================
+     OFFICIAL REPORT & CSV EXPORTS
+     ===================================================== */
+  function openReportModal() {
+    const saw = computeSAW();
+    const dateFmt = new Date().toLocaleDateString('id-ID', { day: '2-digit', month: 'long', year: 'numeric' });
+    document.getElementById('printableReportArea').innerHTML = `
+      <div style="text-align:center; border-bottom: 2px solid #0f172a; padding-bottom: 14px; margin-bottom: 18px;">
+        <h3 style="font-weight:800; margin:0; text-transform:uppercase;">REEGIOELLA THE SHOES — SISTEM PENDUKUNG KEPUTUSAN</h3>
+        <div style="font-size:0.9rem; color:#475569;">Laporan Evaluasi Kinerja Karyawan Terintegrasi Metode AHP &amp; SAW</div>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.85rem; margin-bottom: 14px;">
+        <div>
+          <strong>Tanggal Cetak:</strong> ${escHtml(dateFmt)}<br>
+          <strong>Metode:</strong> AHP (Pembobotan) &amp; SAW (Perangkingan)
+        </div>
+        <div style="text-align:right;">
+          <strong>Status:</strong> FINAL<br>
+          <strong>Total Alternatif:</strong> ${saw.ranked.length} Karyawan
+        </div>
+      </div>
+      <table>
+        <thead>
+          <tr>
+            <th style="width:10%; text-align:center;">Peringkat</th>
+            <th style="width:14%;">NIK</th>
+            <th style="width:28%;">Nama Karyawan</th>
+            <th style="width:20%;">Divisi</th>
+            <th style="width:14%; text-align:center;">Skor Akhir (V)</th>
+            <th style="width:14%; text-align:center;">Predikat</th>
+          </tr>
+        </thead>
+        <tbody>
+          ${saw.ranked.map((item, idx) => {
+            const pred = item.score >= 0.90 ? 'Sangat Baik' : item.score >= 0.80 ? 'Baik' : 'Cukup';
+            return `
+              <tr>
+                <td style="text-align:center; font-weight:700;">#${idx + 1}</td>
+                <td>${escHtml(item.emp.nik)}</td>
+                <td style="font-weight:700;">${escHtml(item.emp.name)}</td>
+                <td>${escHtml(item.emp.department)}</td>
+                <td style="text-align:center; font-weight:700;">${item.score.toFixed(4)}</td>
+                <td style="text-align:center;">${pred}</td>
+              </tr>
+            `;
+          }).join('')}
+        </tbody>
+      </table>
+      <div style="display:flex; justify-content:space-between; margin-top:40px; padding:0 24px; font-size:0.85rem; text-align:center;">
+        <div>
+          <div>Dibuat Oleh,</div>
+          <div style="height:56px;"></div>
+          <div style="border-top:1px solid #0f172a; padding-top:4px; font-weight:700;">Administrator Sistem</div>
+        </div>
+        <div>
+          <div>Disetujui Oleh,</div>
+          <div style="height:56px;"></div>
+          <div style="border-top:1px solid #0f172a; padding-top:4px; font-weight:700;">Pimpinan Reegiolla The Shoes</div>
+        </div>
+      </div>
+    `;
+    openModal('reportModal');
+  }
+
+  function downloadCSV(filename, rows) {
+    const csv = rows.map(r => r.map(v => `"${String(v ?? '').replace(/"/g, '""')}"`).join(',')).join('\n');
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+
+  function exportRankingCSV() {
+    const saw = computeSAW();
+    const header = ['Peringkat', 'NIK', 'Nama', 'Jabatan', 'Divisi', ...state.criteria.map(c => c.name), 'Skor SAW (Vi)'];
+    const rows = saw.ranked.map((item, idx) => [
+      idx + 1,
+      item.emp.nik,
+      item.emp.name,
+      item.emp.position,
+      item.emp.department,
+      ...state.criteria.map(c => (state.scores[item.emp.id] && state.scores[item.emp.id][c.id]) ?? 0),
+      item.score.toFixed(4)
+    ]);
+    downloadCSV('peringkat_spk_saw_reegiolla.csv', [header, ...rows]);
+    showToast('File CSV peringkat berhasil diunduh');
+  }
+
+  function exportProductionCSV() {
+    const header = ['NIK', 'Nama', 'Divisi', 'Total Produksi (Pasang)', 'Total Reject'];
+    const rows = state.employees.map(emp => {
+      let qty = 0, rej = 0;
+      Object.values(state.productionLogs).forEach(d => {
+        if (d[emp.id]) { qty += Number(d[emp.id].qty || 0); rej += Number(d[emp.id].reject || 0); }
+      });
+      return [emp.nik, emp.name, emp.department, qty, rej];
+    });
+    downloadCSV('rekap_produksi_reegiolla.csv', [header, ...rows]);
+    showToast('File CSV rekap produksi berhasil diunduh');
+  }
+
+  /* =====================================================
+     NAVIGATION, MODALS & SESSION
+     ===================================================== */
   function switchNav(pageKey) {
     document.querySelectorAll('.tab-view').forEach(p => p.classList.remove('active-tab'));
     const target = document.getElementById('page-' + pageKey);
     if (target) target.classList.add('active-tab');
 
-    document.querySelectorAll('.sidebar-nav a').forEach(a => a.classList.remove('active'));
-    const clicked = Array.from(document.querySelectorAll('.sidebar-nav a')).find(a => a.getAttribute('onclick')?.includes(pageKey));
-    if (clicked) clicked.classList.add('active');
+    document.querySelectorAll('.sidebar-nav .nav-item').forEach(a => {
+      a.classList.toggle('active', a.dataset.nav === pageKey);
+    });
 
+    document.getElementById('appSidebar').classList.remove('mobile-open');
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
-  function openAHPModal() {
-    const modal = document.getElementById('ahpModal');
-    modal.style.display = 'block';
-    modal.classList.add('show');
+  function openModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.add('open');
   }
 
-  function closeAHPModal() {
-    const modal = document.getElementById('ahpModal');
-    modal.style.display = 'none';
-    modal.classList.remove('show');
+  function closeModal(id) {
+    const el = document.getElementById(id);
+    if (el) el.classList.remove('open');
   }
 
-  // Init Chart (Identical to Screenshot)
-  window.addEventListener('DOMContentLoaded', () => {
-    renderEmployees();
-    renderScores();
-    calculateAndRenderRanking();
-
-    const canvas = document.getElementById('performanceChart');
-    if (canvas) {
-      const ctx = canvas.getContext('2d');
-      const gradient = ctx.createLinearGradient(0, 0, 0, 300);
-      gradient.addColorStop(0, 'rgba(59, 130, 246, 0.45)');
-      gradient.addColorStop(1, 'rgba(59, 130, 246, 0)');
-
-      new Chart(ctx, {
-        type: 'line',
-        data: {
-          labels: ['SEN', 'SEL', 'RAB', 'KAM', 'JUM', 'SAB', 'MIN'],
-          datasets: [{
-            data: [0.75, 0.82, 0.79, 0.91, 0.88, 0.94, 0.96],
-            borderColor: '#3b82f6',
-            backgroundColor: gradient,
-            fill: true,
-            tension: 0.45,
-            borderWidth: 3,
-            pointRadius: 3,
-            pointHoverRadius: 6,
-            pointBackgroundColor: '#ffffff',
-            pointBorderColor: '#3b82f6'
-          }]
-        },
-        options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          plugins: { legend: { display: false } },
-          scales: {
-            y: { grid: { color: 'rgba(255,255,255,0.05)' }, border: { display: false }, ticks: { color: '#64748b', font: { size: 10, weight: '700' } } },
-            x: { grid: { display: false }, border: { display: false }, ticks: { color: '#64748b', font: { size: 10, weight: '700' } } }
-          }
-        }
-      });
+  function simulateLogin(e) {
+    e.preventDefault();
+    const u = document.getElementById('loginUser').value.trim();
+    const p = document.getElementById('loginPass').value;
+    if (u === 'admin' && p === 'admin123') {
+      state.currentUser = 'ADMIN UTAMA';
+      document.getElementById('sidebarUserName').textContent = state.currentUser;
+      saveState();
+      closeModal('sessionModal');
+      showToast('Login berhasil sebagai Administrator');
+    } else {
+      showToast('Username/Password salah! Gunakan admin / admin123', 'err');
     }
+  }
+
+  function resetDemoData() {
+    if (!confirm('Reset seluruh data demo ke kondisi awal Reegiolla The Shoes?')) return;
+    state = createDefaultState();
+    saveState();
+    closeModal('sessionModal');
+    refreshAllViews();
+    showToast('Data demo berhasil dikembalikan ke awal');
+  }
+
+  function refreshAllViews() {
+    renderDashboard();
+    renderEmployees();
+    renderCriteria();
+    renderScores();
+    renderSOP();
+    renderDailyOpsForms();
+    renderRanking();
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    const savedTheme = localStorage.getItem(THEME_KEY) || 'dark';
+    applyTheme(savedTheme);
+    refreshAllViews();
   });
 </script>
 
